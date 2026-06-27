@@ -1,0 +1,83 @@
+{
+  "project": {
+    "framework": "Next.js",
+    "frameworkName": "next-app",
+    "frameworkVersion": "16.1.7",
+    "srcDirectory": false,
+    "rsc": true,
+    "typescript": true,
+    "tailwindVersion": "v4",
+    "tailwindConfig": null,
+    "tailwindCss": "app/globals.css",
+    "importAlias": "@"
+  },
+  "config": {
+    "style": "radix-nova",
+    "base": "radix",
+    "rsc": true,
+    "typescript": true,
+    "iconLibrary": "lucide",
+    "rtl": false,
+    "menuColor": "default",
+    "menuAccent": "subtle",
+    "aliases": {
+      "components": "@/components",
+      "utils": "@/lib/utils",
+      "ui": "@/components/ui",
+      "lib": "@/lib",
+      "hooks": "@/hooks"
+    },
+    "resolvedPaths": {
+      "cwd": "/home/rapii/development/fullstack/my-app-uang",
+      "tailwindConfig": null,
+      "tailwindCss": "/home/rapii/development/fullstack/my-app-uang/app/globals.css",
+      "utils": "/home/rapii/development/fullstack/my-app-uang/lib/utils",
+      "components": "/home/rapii/development/fullstack/my-app-uang/components",
+      "lib": "/home/rapii/development/fullstack/my-app-uang/lib",
+      "hooks": "/home/rapii/development/fullstack/my-app-uang/hooks",
+      "ui": "/home/rapii/development/fullstack/my-app-uang/components/ui"
+    },
+    "registries": {
+      "@shadcn": "https://ui.shadcn.com/r/styles/{style}/{name}.json"
+    }
+  },
+  "preset": {
+    "code": "b1b6",
+    "fallbacks": [
+      "theme",
+      "chartColor",
+      "fontHeading",
+      "radius"
+    ],
+    "values": {
+      "style": "nova",
+      "baseColor": "neutral",
+      "theme": "neutral",
+      "chartColor": "neutral",
+      "iconLibrary": "lucide",
+      "font": "dm-sans",
+      "fontHeading": "inherit",
+      "radius": "default",
+      "menuAccent": "subtle",
+      "menuColor": "default"
+    }
+  },
+  "components": [
+    "button",
+    "card",
+    "field",
+    "input-group",
+    "input",
+    "label",
+    "separator",
+    "sonner",
+    "textarea"
+  ],
+  "links": {
+    "docs": "https://ui.shadcn.com/docs",
+    "components": "https://ui.shadcn.com/docs/components/radix/[component].md",
+    "ui": "https://ui.shadcn.com/code/apps/v4/registry/bases/radix/ui/[component].tsx",
+    "examples": "https://ui.shadcn.com/code/apps/v4/registry/bases/radix/examples/[component]-example.tsx",
+    "schema": "https://ui.shadcn.com/schema.json"
+  }
+}

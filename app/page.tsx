@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { logout } from "./actions/auth"
 
 export default function Page() {
   return (
@@ -10,6 +11,9 @@ export default function Page() {
           <p>We&apos;ve already added the button component for you.</p>
           <Button className="mt-2">Button</Button>
         </div>
+        <form action={logout}>
+          <Button type="submit" className="mt-2">Logout</Button>
+        </form>
         <div className="font-mono text-xs text-muted-foreground">
           (Press <kbd>d</kbd> to toggle dark mode)
         </div>

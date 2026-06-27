@@ -1,0 +1,10 @@
+export { Canva } from "./canva";
+export { YouTube } from "./youtube";
+export { Spotify } from "./spotify";
+export { ClaudeAI } from "./claude";
+export { Google } from "./google";
+export { OpenAI } from "./open-ai";
+export { Figma } from "./figma";
+export { Gemini } from "./gemini";
+export { Netflix } from "./netflix";
+export { AppleMusic } from "./apple-music";
