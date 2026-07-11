@@ -6,12 +6,13 @@ import { getDashboardData } from "@/app/dashboard/data";
 export default async function Page() {
   // Seed data awal jika belum ada
   await seedInitialData();
-  
+
   // Generate notifikasi tagihan (berjalan di belakang layar / cepat)
   await generateBillNotifications();
 
   // Mengambil data dashboard tersentralisasi secara paralel
-  const { user, accounts, categories, transactions, subscriptions, jobs } = await getDashboardData();
+  const { user, accounts, categories, transactions, subscriptions, jobs } =
+    await getDashboardData();
 
   if (!user) return null;
 
@@ -57,7 +58,7 @@ export default async function Page() {
   });
 
   return (
-    <div>
+    <div className="p-4 md:p-6">
       <AppDashboard
         totalBalance={totalBalance}
         monthlyIncome={monthlyIncome}

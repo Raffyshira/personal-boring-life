@@ -22,17 +22,17 @@ import { useState } from "react";
 import Link from "next/link";
 
 function NavGroupItem({ item, pathname }: { item: any; pathname: string }) {
-  const isPathActive = (itemPath?: string) => {
+  const isPathActive = (itemPath?: string, exact?: boolean) => {
     if (!itemPath || itemPath === "#") return false;
-    if (itemPath === "/dashboard") {
-      return pathname === "/dashboard";
+    if (itemPath === "/dashboard" || exact) {
+      return pathname === itemPath;
     }
     return pathname === itemPath || pathname.startsWith(itemPath + "/");
   };
 
-  const isItemActive = isPathActive(item.path) || item.isActive;
+  const isItemActive = isPathActive(item.path, item.exact) || item.isActive;
   const hasActiveSub = item.subItems?.some(
-    (sub: any) => isPathActive(sub.path) || sub.isActive
+    (sub: any) => isPathActive(sub.path, sub.exact) || sub.isActive
   );
 
   const [open, setOpen] = useState(!!isItemActive || !!hasActiveSub);
@@ -58,7 +58,7 @@ function NavGroupItem({ item, pathname }: { item: any; pathname: string }) {
             <SidebarMenuSub>
               {item.subItems?.map((subItem: any) => {
                 const isSubActive =
-                  isPathActive(subItem.path) || subItem.isActive;
+                  isPathActive(subItem.path, subItem.exact) || subItem.isActive;
 
                 return (
                   <SidebarMenuSubItem key={subItem.title}>

@@ -21,6 +21,7 @@ export type SidebarNavItem = {
   path?: string;
   icon?: ReactNode;
   isActive?: boolean;
+  exact?: boolean;
   subItems?: SidebarNavItem[];
 };
 
@@ -68,12 +69,17 @@ export const navGroups: SidebarNavGroup[] = [
         icon: <IconClipboardList />,
         subItems: [
           {
+            title: "Overview",
+            path: "/dashboard/task-manager",
+            exact: true,
+          },
+          {
             title: "My Tasks",
-            path: "/dashboard/my-tasks",
+            path: "/dashboard/task-manager/my-tasks",
           },
           {
             title: "Project Management",
-            path: "/dashboard/tasks/calendar",
+            path: "/dashboard/task-manager/project-management",
           },
         ],
       },

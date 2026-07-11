@@ -3,7 +3,9 @@
 import React, { useEffect } from "react";
 import { useTaskStore } from "@/store/task-store";
 import { useProjectStore } from "@/store/project-store";
-import { TaskList } from "@/components/dashboard/features/task-manager/my-tasks/task-list";
+import { TasksDataTable } from "@/components/dashboard/features/task-manager/my-tasks/tasks-table/tasks-data-table";
+import { TasksOverview } from "@/components/dashboard/views/tasks-overview-view";
+import TaskDetailSheet from "@/components/dashboard/features/task-manager/my-tasks/shared/task-detail-sheet";
 import { Folder } from "lucide-react";
 import {
   IconCalendarEvent,
@@ -17,35 +19,24 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 
 export function ProjectView({ projectId }: { projectId: string }) {
-  const {
-    tasks,
-    isLoading: isTasksLoading,
-    fetchTasks,
-    subscribeToRealtime: subscribeTasks,
-    unsubscribeFromRealtime: unsubscribeTasks,
-  } = useTaskStore();
+  const { tasks, isLoading: isTasksLoading, fetchTasks } = useTaskStore();
 
   const { projects } = useProjectStore();
 
   useEffect(() => {
     fetchTasks();
-    subscribeTasks();
+
+    const handleFocus = () => fetchTasks();
+    window.addEventListener("focus", handleFocus);
 
     return () => {
-      unsubscribeTasks();
+      window.removeEventListener("focus", handleFocus);
     };
-  }, [fetchTasks, subscribeTasks, unsubscribeTasks]);
+  }, [fetchTasks]);
 
   const project = projects.find((p) => p.id === projectId);
   const projectTasks = tasks.filter((t) => t.project_id === projectId);
-
-  const inProgressTasks = projectTasks.filter(
-    (t) => t.status === "in_progress"
-  );
-  const todoTasks = projectTasks.filter((t) => t.status === "todo");
-  const upcomingTasks = projectTasks.filter((t) => t.status === "upcoming");
-  const completedTasks = projectTasks.filter((t) => t.status === "completed");
-
+  const [selectedTask, setSelectedTask] = React.useState<any | null>(null);
   return (
     <div className="flex w-full max-w-full flex-col gap-6">
       <div className="flex items-center gap-3">
@@ -81,46 +72,14 @@ export function ProjectView({ projectId }: { projectId: string }) {
           </TabsList>
 
           <TabsContent value="overview" className="mt-0">
-            <div className="flex h-40 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground italic">
-              Overview dashboard coming soon.
-            </div>
+            <TasksOverview
+              tasks={projectTasks as any}
+              onTaskClick={(t) => setSelectedTask(t)}
+            />
           </TabsContent>
 
           <TabsContent value="list" className="mt-0">
-            <div className="flex flex-col gap-6">
-              <TaskList
-                title="In Progress"
-                status="in_progress"
-                tasks={inProgressTasks}
-                projectId={projectId}
-                badgeColor="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
-              />
-
-              <TaskList
-                title="To Do"
-                status="todo"
-                tasks={todoTasks}
-                projectId={projectId}
-                badgeColor="bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300"
-              />
-
-              <TaskList
-                title="Upcoming"
-                status="upcoming"
-                tasks={upcomingTasks}
-                projectId={projectId}
-                badgeColor="bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
-              />
-
-              <TaskList
-                title="Completed"
-                status="completed"
-                tasks={completedTasks}
-                projectId={projectId}
-                defaultExpanded={false}
-                badgeColor="bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
-              />
-            </div>
+            <TasksDataTable tasks={projectTasks} projectId={projectId} />
           </TabsContent>
 
           <TabsContent value="kanban" className="mt-0">
@@ -135,6 +94,14 @@ export function ProjectView({ projectId }: { projectId: string }) {
             </div>
           </TabsContent>
         </Tabs>
+      )}
+
+      {selectedTask && (
+        <TaskDetailSheet
+          open={!!selectedTask}
+          onOpenChange={(o) => !o && setSelectedTask(null)}
+          task={selectedTask}
+        />
       )}
     </div>
   );

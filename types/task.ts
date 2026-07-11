@@ -15,7 +15,13 @@ export const taskSchema = z.object({
   project_id: z.string().uuid().optional().nullable(),
   status: taskStatusSchema.default("todo"),
   priority: taskPrioritySchema.default("normal"),
+  start_date: z.string().optional().nullable(),
   due_date: z.string().optional().nullable(),
+  all_day: z.boolean().optional().default(false),
+  start_time: z.string().optional().nullable(),
+  end_time: z.string().optional().nullable(),
+  color: z.string().optional().nullable(),
+  link: z.string().optional().nullable(),
 });
 
 export type TaskInput = z.infer<typeof taskSchema>;
@@ -38,4 +44,31 @@ export type Project = ProjectInput & {
   user_id: string;
   created_at: string;
   updated_at: string;
+};
+
+export type SubTask = {
+  id: string;
+  task_id: string;
+  name: string;
+  is_completed: boolean;
+  position: number;
+  created_at: string;
+};
+
+export type Label = {
+  id: string;
+  user_id: string;
+  name: string;
+  color: string;
+  created_at: string;
+};
+
+export type TaskWithRelations = Task & {
+  sub_tasks?: SubTask[];
+  task_labels?: { labels: Label }[];
+  task_assignees?: {
+    user_id: string;
+    assigned_at: string;
+    profiles: { id: string; username: string | null; email: string | null };
+  }[];
 };

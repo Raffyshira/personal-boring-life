@@ -16,8 +16,16 @@ export async function getTasks() {
 
   const { data, error } = await supabase
     .from("tasks")
-    .select("*")
-    .eq("user_id", user.id)
+    .select(`
+      *,
+      sub_tasks(*),
+      task_labels(labels(*)),
+      task_assignees(
+        user_id,
+        assigned_at,
+        profiles:task_assignees_profile_fkey(id, username, email)
+      )
+    `)
     .order("created_at", { ascending: false });
 
   if (error) {

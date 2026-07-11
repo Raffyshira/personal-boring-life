@@ -14,7 +14,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <AppHeader />
         <div
           className={cn(
-            "flex flex-1 flex-col overflow-hidden p-4 md:p-6",
+            "flex flex-1 flex-col overflow-hidden",
             "mx-auto w-full max-w-(--app-wrapper-max-width)"
           )}
         >

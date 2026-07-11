@@ -8,7 +8,7 @@ export default async function SubscriptionsPage() {
   if (!user) return null;
 
   return (
-    <div>
+    <div className="p-4 md:p-6">
       <SubscriptionsView
         subscriptions={subscriptions}
         accounts={accounts}
