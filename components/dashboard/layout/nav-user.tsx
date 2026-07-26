@@ -1,5 +1,7 @@
 "use client";
-
+import { useEffect, useState } from "react";
+import { createClient } from "@/utils/supabase/client";
+import { logout } from "@/app/actions/auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -21,14 +23,28 @@ import { useAuth } from "@/providers/auth-providers";
 
 export function NavUser() {
   const { user: authUser } = useAuth();
+  const [avatarUrl, setAvatarUrl] = useState<string>(
+    authUser?.user_metadata?.avatar_url || "https://github.com/shadcn.png?size=40"
+  );
+
+  useEffect(() => {
+    if (!authUser) return;
+    const supabase = createClient();
+    supabase
+      .from("profiles")
+      .select("avatar_url")
+      .eq("id", authUser.id)
+      .single()
+      .then(({ data }) => {
+        if (data?.avatar_url) setAvatarUrl(data.avatar_url);
+      });
+  }, [authUser]);
 
   const user = {
     name:
       authUser?.user_metadata?.name || authUser?.email?.split("@")[0] || "User",
     email: authUser?.email || "",
-    avatar:
-      authUser?.user_metadata?.avatar_url ||
-      "https://github.com/shadcn.png?size=40",
+    avatar: avatarUrl,
   };
 
   return (
@@ -83,6 +99,7 @@ export function NavUser() {
           <DropdownMenuItem
             className="w-full cursor-pointer"
             variant="destructive"
+            onClick={async () => await logout()}
           >
             <IconChevronLeft />
             Log out

@@ -14,16 +14,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  ResponsiveDialog,
+  ResponsiveDialogClose,
+} from "@/components/dashboard/shared/responsive-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { toastManager } from "@/components/ui/toast";
 import { upsertBudget, deleteBudget } from "@/app/actions/budget";
@@ -55,8 +48,6 @@ export function BudgetDialog({
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const setOpen = setControlledOpen || setInternalOpen;
-  const [isDeleting, setIsDeleting] = useState(false);
-
   const isEditing = !!budgetToEdit;
   const expenseCategories = categories.filter((c) => c.type === "expense");
 
@@ -116,136 +107,124 @@ export function BudgetDialog({
   //   }
   // };
 
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      {showTrigger && trigger && (
-        <DialogTrigger nativeButton={false} render={trigger} />
-      )}
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {isEditing ? "Edit Budget" : "Tambah Budget"}
-          </DialogTitle>
-          <DialogDescription>
-            Atur batas pengeluaran untuk periode {period}.
-          </DialogDescription>
-        </DialogHeader>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            form.handleSubmit();
-          }}
-          className="contents"
-        >
-          <DialogPanel className="flex flex-col gap-6">
-            <form.Field
-              name="category_id"
-              children={(field) => (
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="b-category">Kategori</Label>
-                  <Select
-                    id="b-category"
-                    value={field.state.value}
-                    onValueChange={(val) => field.handleChange(val || "")}
-                    disabled={isEditing}
-                  >
-                    <SelectTrigger
-                      className={
-                        !field.state.value ? "text-muted-foreground" : ""
-                      }
-                    >
-                      <span className="flex-1 truncate text-left">
-                        {field.state.value
-                          ? categories.find((c) => c.id === field.state.value)
-                              ?.name || field.state.value
-                          : "Pilih kategori pengeluaran"}
-                      </span>
-                    </SelectTrigger>
-                    <SelectPopup alignItemWithTrigger={false}>
-                      {expenseCategories.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.id}>
-                          {cat.name}
-                        </SelectItem>
-                      ))}
-                    </SelectPopup>
-                  </Select>
-                  {field.state.meta.errors.length > 0 && (
-                    <p className="text-sm font-bold text-destructive">
-                      {typeof field.state.meta.errors[0] === "object" &&
-                      field.state.meta.errors[0]
-                        ? (field.state.meta.errors[0] as any).message ||
-                          JSON.stringify(field.state.meta.errors[0])
-                        : String(field.state.meta.errors[0])}
-                    </p>
-                  )}
-                </div>
-              )}
-            />
-
-            <form.Field
-              name="amount"
-              children={(field) => (
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="b-amount">Batas Pengeluaran (Rp)</Label>
-                  <Input
-                    id="b-amount"
-                    type="text"
-                    inputMode="numeric"
-                    value={
-                      field.state.value
-                        ? new Intl.NumberFormat("id-ID").format(
-                            Number(field.state.value)
-                          )
-                        : ""
-                    }
-                    onChange={(e) => {
-                      const rawValue = e.target.value.replace(/\D/g, "");
-                      field.handleChange(rawValue ? Number(rawValue) : 0);
-                    }}
-                    placeholder="1.000.000"
-                  />
-                  {field.state.meta.errors.length > 0 && (
-                    <p className="text-sm font-bold text-destructive">
-                      {typeof field.state.meta.errors[0] === "object" &&
-                      field.state.meta.errors[0]
-                        ? (field.state.meta.errors[0] as any).message ||
-                          JSON.stringify(field.state.meta.errors[0])
-                        : String(field.state.meta.errors[0])}
-                    </p>
-                  )}
-                </div>
-              )}
-            />
-          </DialogPanel>
-          <DialogFooter className="flex justify-between sm:justify-end">
-            {/* {isEditing ? (
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={handleDelete}
-                disabled={isDeleting}
+  const FormFieldsContext = (
+    <div className="flex flex-col gap-6">
+      <form.Field
+        name="category_id"
+        children={(field) => (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="b-category">Kategori</Label>
+            <Select
+              id="b-category"
+              value={field.state.value}
+              onValueChange={(val) => field.handleChange(val || "")}
+              disabled={isEditing}
+            >
+              <SelectTrigger
+                className={!field.state.value ? "text-muted-foreground" : ""}
               >
-                {isDeleting ? <Spinner className="mr-2" /> : null}
-                Hapus
-              </Button>
-            ) : (
-              <div /> // spacer
-            )} */}
-            <div className="flex gap-2">
-              <DialogClose render={<Button variant="ghost">Batal</Button>} />
-              <form.Subscribe
-                selector={(state) => [state.canSubmit, state.isSubmitting]}
-                children={([canSubmit, isSubmitting]) => (
-                  <Button type="submit" disabled={!canSubmit || isSubmitting}>
-                    {isSubmitting ? <Spinner className="mr-2" /> : null}
-                    Simpan
-                  </Button>
-                )}
-              />
-            </div>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+                <span className="flex-1 truncate text-left">
+                  {field.state.value
+                    ? categories.find((c) => c.id === field.state.value)
+                        ?.name || field.state.value
+                    : "Pilih kategori pengeluaran"}
+                </span>
+              </SelectTrigger>
+              <SelectPopup alignItemWithTrigger={false}>
+                {expenseCategories.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+            {field.state.meta.errors.length > 0 && (
+              <p className="text-sm font-bold text-destructive">
+                {typeof field.state.meta.errors[0] === "object" &&
+                field.state.meta.errors[0]
+                  ? (field.state.meta.errors[0] as any).message ||
+                    JSON.stringify(field.state.meta.errors[0])
+                  : String(field.state.meta.errors[0])}
+              </p>
+            )}
+          </div>
+        )}
+      />
+
+      <form.Field
+        name="amount"
+        children={(field) => (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="b-amount">Batas Pengeluaran (Rp)</Label>
+            <Input
+              id="b-amount"
+              type="text"
+              inputMode="numeric"
+              value={
+                field.state.value
+                  ? new Intl.NumberFormat("id-ID").format(
+                      Number(field.state.value)
+                    )
+                  : ""
+              }
+              onChange={(e) => {
+                const rawValue = e.target.value.replace(/\D/g, "");
+                field.handleChange(rawValue ? Number(rawValue) : 0);
+              }}
+              placeholder="1.000.000"
+            />
+            {field.state.meta.errors.length > 0 && (
+              <p className="text-sm font-bold text-destructive">
+                {typeof field.state.meta.errors[0] === "object" &&
+                field.state.meta.errors[0]
+                  ? (field.state.meta.errors[0] as any).message ||
+                    JSON.stringify(field.state.meta.errors[0])
+                  : String(field.state.meta.errors[0])}
+              </p>
+            )}
+          </div>
+        )}
+      />
+    </div>
+  );
+
+  const FormSubmitButton = (
+    <form.Subscribe
+      selector={(state) => [state.canSubmit, state.isSubmitting]}
+      children={([canSubmit, isSubmitting]) => (
+        <Button
+          type="submit"
+          disabled={!canSubmit || isSubmitting}
+          className="w-full md:w-auto"
+        >
+          {isSubmitting ? <Spinner className="mr-2" /> : null}
+          Simpan
+        </Button>
+      )}
+    />
+  );
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    form.handleSubmit();
+  };
+
+  return (
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={setOpen}
+      title={isEditing ? "Edit Budget" : "Tambah Budget"}
+      description={`Atur batas pengeluaran untuk periode ${period}.`}
+      onSubmit={handleFormSubmit}
+      footer={
+        <div className="flex gap-2">
+          {/* <ResponsiveDialogClose render={<Button variant="ghost">Batal</Button>} /> */}
+          {FormSubmitButton}
+        </div>
+      }
+    >
+      {FormFieldsContext}
+    </ResponsiveDialog>
   );
 }

@@ -1,4 +1,4 @@
-import { TasksView } from "@/components/dashboard/features/task-manager/my-tasks/my-tasks-view";
+import { TasksView } from "@/components/dashboard/features/my-tasks/my-tasks-view";
 
 import { format } from "date-fns";
 import { enUS } from "date-fns/locale";
@@ -27,7 +27,7 @@ export function TasksManagerView() {
             </p>
           </div>
 
-          <div className="hidden items-center gap-4 md:flex">
+          {/* <div className="hidden items-center gap-4 md:flex">
             <div className="flex -space-x-[0.6rem]">
               <Avatar className="ring-2 ring-background">
                 <AvatarImage
@@ -68,7 +68,7 @@ export function TasksManagerView() {
                 <IconShare aria-hidden="true" />
               </Button>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
       <TasksView />

@@ -9,7 +9,10 @@ import {
   SheetPanel,
   SheetPopup,
   SheetTitle,
+  SheetFooter,
+  SheetClose,
 } from "@/components/ui/sheet";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -61,6 +64,7 @@ export function JobTrackerFormSheet({
   const [status, setStatus] = useState<JobApplicationInput["status"]>(
     initialData?.status || defaultStatus
   );
+  const [activeTab, setActiveTab] = useState("details");
 
   useEffect(() => {
     if (open) {
@@ -122,37 +126,13 @@ export function JobTrackerFormSheet({
     }
   }
 
-  async function handleDelete() {
-    if (!initialData?.id) return;
-
-    if (confirm("Are you sure you want to delete this job application?")) {
-      setDeleting(true);
-      try {
-        await deleteJobApplication(initialData.id);
-        toastManager.add({
-          type: "success",
-          title: "Job application deleted",
-        });
-        onOpenChange(false);
-        onSuccess?.();
-      } catch (error) {
-        toastManager.add({
-          type: "error",
-          title: "Failed to delete",
-        });
-      } finally {
-        setDeleting(false);
-      }
-    }
-  }
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetPopup
-        className="w-full overflow-y-auto sm:max-w-xl"
+        className="w-full overflow-y-auto sm:max-w-md"
         variant="inset"
       >
-        <SheetHeader className="mb-6">
+        <SheetHeader className={`${initialData ? "mb-4" : ""} `}>
           <SheetTitle>
             {initialData ? "Edit Application" : "New Job Application"}
           </SheetTitle>
@@ -162,20 +142,25 @@ export function JobTrackerFormSheet({
               : "Track a new job application."}
           </SheetDescription>
         </SheetHeader>
-        <SheetPanel className="flex h-[calc(100vh-120px)] flex-col">
+        <SheetPanel className="flex flex-col">
           {initialData ? (
             <Tabs
-              defaultValue="details"
+              value={activeTab}
+              onValueChange={setActiveTab as any}
               className="flex h-full min-h-0 flex-1 flex-col"
             >
-              <TabsList className="mb-4 grid w-full shrink-0 grid-cols-3">
+              <TabsList className="mb-3.5 w-full">
                 <TabsTrigger value="details">Details</TabsTrigger>
                 <TabsTrigger value="todos">To-Dos</TabsTrigger>
                 <TabsTrigger value="notes">Notes</TabsTrigger>
               </TabsList>
 
               <TabsContent value="details" className="flex-1">
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form
+                  id="details-form"
+                  onSubmit={handleSubmit}
+                  className="space-y-4"
+                >
                   <div className="space-y-2">
                     <Label htmlFor="company_name">Company Name *</Label>
                     <Input
@@ -218,40 +203,43 @@ export function JobTrackerFormSheet({
                       </SelectContent>
                     </Select>
                   </div>
-                  {["Interviewing", "Offered", "Accepted"].includes(status) && (
-                    <div className="space-y-2">
-                      <Label htmlFor="interview_date">Interview Date</Label>
-                      <Input
-                        id="interview_date"
-                        name="interview_date"
-                        type="date"
-                        defaultValue={
-                          initialData?.interview_date
-                            ? new Date(initialData.interview_date)
-                                .toISOString()
-                                .split("T")[0]
-                            : ""
-                        }
-                      />
-                    </div>
-                  )}
-                  {["Offered", "Accepted"].includes(status) && (
-                    <div className="space-y-2">
-                      <Label htmlFor="offer_deadline">Offer Deadline</Label>
-                      <Input
-                        id="offer_deadline"
-                        name="offer_deadline"
-                        type="date"
-                        defaultValue={
-                          initialData?.offer_deadline
-                            ? new Date(initialData.offer_deadline)
-                                .toISOString()
-                                .split("T")[0]
-                            : ""
-                        }
-                      />
-                    </div>
-                  )}
+                  <div className="grid grid-cols-2 gap-4">
+                    {["Interviewing", "Offered", "Accepted"].includes(
+                      status
+                    ) && (
+                      <div className="space-y-2">
+                        <Label htmlFor="interview_date">Interview Date</Label>
+                        <DatePicker
+                          id="interview_date"
+                          name="interview_date"
+                          defaultValue={
+                            initialData?.interview_date
+                              ? new Date(initialData.interview_date)
+                                  .toISOString()
+                                  .split("T")[0]
+                              : null
+                          }
+                        />
+                      </div>
+                    )}
+                    {["Offered", "Accepted"].includes(status) && (
+                      <div className="space-y-2">
+                        <Label htmlFor="offer_deadline">Offer Deadline</Label>
+                        <DatePicker
+                          id="offer_deadline"
+                          name="offer_deadline"
+                          defaultValue={
+                            initialData?.offer_deadline
+                              ? new Date(initialData.offer_deadline)
+                                  .toISOString()
+                                  .split("T")[0]
+                              : null
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="job_url">Job URL</Label>
                     <Input
@@ -309,7 +297,7 @@ export function JobTrackerFormSheet({
                   </div>
                   <div className="flex flex-col gap-2">
                     <Label>Range Salary</Label>
-                    <Group aria-label="Range input">
+                    <Group aria-label="Range input" className="w-full">
                       <NumberField
                         name="salary_min"
                         defaultValue={
@@ -321,12 +309,14 @@ export function JobTrackerFormSheet({
                               ) || undefined
                             : undefined
                         }
-                        format={{ maximumFractionDigits: 0 }}
                         aria-label="Min value"
+                        format={{
+                          maximumFractionDigits: 0,
+                        }}
                         render={<NumberFieldGroup />}
                       >
                         <NumberFieldInput
-                          className="pl-1 text-left"
+                          className="text-left"
                           placeholder="From"
                         />
                       </NumberField>
@@ -345,12 +335,14 @@ export function JobTrackerFormSheet({
                               ) || undefined
                             : undefined
                         }
-                        format={{ maximumFractionDigits: 0 }}
                         aria-label="Max value"
+                        format={{
+                          maximumFractionDigits: 0,
+                        }}
                         render={<NumberFieldGroup />}
                       >
                         <NumberFieldInput
-                          className="pl-1 text-left"
+                          className="text-left"
                           placeholder="To"
                         />
                       </NumberField>
@@ -362,27 +354,6 @@ export function JobTrackerFormSheet({
                     name="notes"
                     value={initialData?.notes || ""}
                   />
-
-                  <div className="flex w-full flex-col justify-start gap-2 pt-4 md:flex-row-reverse">
-                    <Button type="submit" disabled={loading || deleting}>
-                      {loading && (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      )}
-                      Save Changes
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      onClick={handleDelete}
-                      disabled={loading || deleting}
-                    >
-                      {deleting && (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      )}
-                      <IconTrash aria-hidden="true" />
-                      Delete Application
-                    </Button>
-                  </div>
                 </form>
               </TabsContent>
 
@@ -398,6 +369,7 @@ export function JobTrackerFormSheet({
                 className="flex h-full min-h-[300px] flex-1 flex-col overflow-hidden"
               >
                 <form
+                  id="notes-form"
                   onSubmit={handleSubmit}
                   className="flex h-full flex-col space-y-4"
                 >
@@ -430,15 +402,6 @@ export function JobTrackerFormSheet({
                       className="flex-1 resize-none"
                     />
                   </div>
-
-                  <div className="flex shrink-0 flex-col gap-2 pt-2">
-                    <Button type="submit" disabled={loading || deleting}>
-                      {loading && (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      )}
-                      Save Notes
-                    </Button>
-                  </div>
                 </form>
               </TabsContent>
             </Tabs>
@@ -451,6 +414,38 @@ export function JobTrackerFormSheet({
             />
           )}
         </SheetPanel>
+
+        {initialData ? (
+          <SheetFooter className="flex-row items-center">
+            <SheetClose render={<Button variant="ghost" />}>Cancel</SheetClose>
+            <Button
+              type="submit"
+              form={
+                activeTab === "details"
+                  ? "details-form"
+                  : activeTab === "notes"
+                    ? "notes-form"
+                    : undefined
+              }
+              disabled={loading || deleting || activeTab === "todos"}
+            >
+              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Save Changes
+            </Button>
+          </SheetFooter>
+        ) : (
+          <SheetFooter className="flex-row items-center justify-end sm:justify-end">
+            <div className="flex items-center gap-2">
+              <SheetClose render={<Button variant="ghost" />}>
+                Cancel
+              </SheetClose>
+              <Button type="submit" form="new-form" disabled={loading}>
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Add Application
+              </Button>
+            </div>
+          </SheetFooter>
+        )}
       </SheetPopup>
     </Sheet>
   );

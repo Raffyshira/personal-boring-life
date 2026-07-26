@@ -1,4 +1,4 @@
-import { ProjectView } from "@/components/dashboard/features/task-manager/project/project-view";
+import { ProjectView } from "@/components/dashboard/features/project/project-view";
 
 export default async function ProjectPage({
   params,
@@ -7,7 +7,7 @@ export default async function ProjectPage({
 }) {
   const { id } = await params;
   return (
-    <div className="flex h-full w-full flex-col">
+    <div>
       <ProjectView projectId={id} />
     </div>
   );

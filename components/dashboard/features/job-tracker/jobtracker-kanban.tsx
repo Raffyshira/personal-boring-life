@@ -14,6 +14,7 @@ import { JobTrackerActions } from "./jobtracker-actions";
 import { updateJobApplication } from "@/app/actions/job-tracker";
 import { toastManager } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
+import confetti from "canvas-confetti";
 import { Plus } from "lucide-react";
 import {
   IconBookmark,
@@ -113,10 +114,20 @@ export default function JobTrackerKanban({
           await updateJobApplication(currentItem.id, {
             status: currentItem.column,
           });
-          toastManager.add({
-            type: "success",
-            title: `Moved to ${currentItem.column}`,
-          });
+          if (currentItem.column === "Accepted") {
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            toastManager.add({
+              type: "success",
+              title: "Yeayyy",
+              description:
+                "Selamat ya! Kerja kerasmu, malam-malam tanpa tidur, dan rasa sabarmu waktu nyari kerja akhirnya berbuah manis. Kamu pantas banget dapat posisi ini. Selalu ingat betapa kuatnya kamu bisa melewati proses yang enggak mudah kemarin.",
+            });
+          } else {
+            toastManager.add({
+              type: "success",
+              title: `Moved to ${currentItem.column}`,
+            });
+          }
         } catch (error) {
           toastManager.add({
             type: "error",
@@ -169,12 +180,13 @@ export default function JobTrackerKanban({
   };
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-[500px] md:h-[calc(100svh-260px)]">
       <KanbanProvider
         columns={columns}
         data={items}
         onDataChange={handleDataChange}
         onDragEnd={handleDragEnd}
+        className="flex flex-col md:grid md:size-full md:auto-cols-fr md:grid-flow-col"
       >
         {(column) => (
           <KanbanBoard className="rounded-2xl" id={column.id} key={column.id}>
@@ -204,88 +216,90 @@ export default function JobTrackerKanban({
                 </Button>
               </div>
             </KanbanHeader>
-            <KanbanCards id={column.id}>
-              {(item: (typeof items)[number]) => (
-                <KanbanCard
-                  column={column.id}
-                  id={item.id}
-                  key={item.id}
-                  name={item.company_name}
-                  onClick={() => {
-                    setSelectedApp(item);
-                    setIsSheetOpen(true);
-                  }}
-                  className="rounded-xl before:rounded-xl"
-                >
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-start justify-between">
-                      <div className="flex flex-col items-start">
-                        <p className="m-0 text-base leading-tight font-semibold">
-                          {item.company_name}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {item.job_title}
+            <div className="flex min-h-0 flex-1 flex-col">
+              <KanbanCards id={column.id}>
+                {(item: (typeof items)[number]) => (
+                  <KanbanCard
+                    column={column.id}
+                    id={item.id}
+                    key={item.id}
+                    name={item.company_name}
+                    onClick={() => {
+                      setSelectedApp(item);
+                      setIsSheetOpen(true);
+                    }}
+                    className="rounded-xl before:rounded-xl"
+                  >
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-start justify-between">
+                        <div className="flex flex-col items-start">
+                          <p className="m-0 text-base leading-tight font-semibold">
+                            {item.company_name}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {item.job_title}
+                          </p>
+                        </div>
+                        <JobTrackerActions
+                          item={item}
+                          onEdit={(item) => {
+                            setSelectedApp(item);
+                            setIsSheetOpen(true);
+                          }}
+                        />
+                      </div>
+
+                      {(item.location ||
+                        item.work_type ||
+                        item.employment_type) && (
+                        <div className="flex w-full flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
+                          {item.work_type && (
+                            <DynamicBadge label={item.work_type} />
+                          )}
+                          {item.employment_type && (
+                            <DynamicBadge label={item.employment_type} />
+                          )}
+
+                          {item.location && (
+                            <Badge
+                              variant="secondary"
+                              className="max-w-[120px] truncate"
+                            >
+                              <IconMapPin
+                                className="text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                              <span className="truncate text-muted-foreground">
+                                {item.location}
+                              </span>
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+                      <div>
+                        <p className="text-xs text-muted-foreground">
+                          {formatSalaryRange(item.salary)}
                         </p>
                       </div>
-                      <JobTrackerActions
-                        item={item}
-                        onEdit={(item) => {
-                          setSelectedApp(item);
-                          setIsSheetOpen(true);
-                        }}
-                      />
-                    </div>
-
-                    {(item.location ||
-                      item.work_type ||
-                      item.employment_type) && (
-                      <div className="flex w-full flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
-                        {item.work_type && (
-                          <DynamicBadge label={item.work_type} />
-                        )}
-                        {item.employment_type && (
-                          <DynamicBadge label={item.employment_type} />
-                        )}
-
-                        {item.location && (
-                          <Badge
-                            variant="secondary"
-                            className="max-w-[120px] truncate"
-                          >
-                            <IconMapPin
-                              className="text-muted-foreground"
-                              aria-hidden="true"
-                            />
-                            <span className="truncate text-muted-foreground">
-                              {item.location}
-                            </span>
-                          </Badge>
-                        )}
+                      <div className="mt-1 flex items-center justify-between">
+                        <p className="m-0 text-[10px] text-muted-foreground">
+                          {item.status === "Interviewing" && item.interview_date
+                            ? `Interview: ${dateFormatter.format(new Date(item.interview_date))}`
+                            : item.status === "Offered" && item.offer_deadline
+                              ? `Deadline: ${dateFormatter.format(new Date(item.offer_deadline))}`
+                              : `Applied at ${dateFormatter.format(new Date(item.updated_at))}`}
+                        </p>
+                        <span className="m-0 text-[10px] text-muted-foreground">
+                          {formatDistanceToNow(new Date(item.created_at), {
+                            addSuffix: true,
+                          })}
+                        </span>
                       </div>
-                    )}
-                    <div>
-                      <p className="text-xs text-muted-foreground">
-                        {formatSalaryRange(item.salary)}
-                      </p>
                     </div>
-                    <div className="mt-1 flex items-center justify-between">
-                      <p className="m-0 text-[10px] text-muted-foreground">
-                        {item.status === "Interviewing" && item.interview_date
-                          ? `Interview: ${dateFormatter.format(new Date(item.interview_date))}`
-                          : item.status === "Offered" && item.offer_deadline
-                            ? `Deadline: ${dateFormatter.format(new Date(item.offer_deadline))}`
-                            : `Applied at ${dateFormatter.format(new Date(item.updated_at))}`}
-                      </p>
-                      <span className="m-0 text-[10px] text-muted-foreground">
-                        {formatDistanceToNow(new Date(item.created_at), {
-                          addSuffix: true,
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                </KanbanCard>
-              )}
-            </KanbanCards>
+                  </KanbanCard>
+                )}
+              </KanbanCards>
+            </div>
           </KanbanBoard>
         )}
       </KanbanProvider>

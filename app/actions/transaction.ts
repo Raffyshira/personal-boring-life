@@ -108,6 +108,31 @@ export async function deleteTransaction(id: string) {
   return { success: true }
 }
 
+export async function bulkDeleteTransactions(ids: string[]) {
+  const supabase = await createClient()
+
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+  
+  if (!ids || ids.length === 0) {
+    return { error: 'No transactions selected' }
+  }
+
+  const { error } = await supabase
+    .from('transactions')
+    .delete()
+    .in('id', ids)
+    .eq('user_id', user.id)
+
+  if (error) {
+    console.error('Bulk delete transaction error:', error)
+    return { error: 'Failed to delete transactions' }
+  }
+
+  revalidatePath('/dashboard')
+  return { success: true }
+}
+
 export async function updateTransaction(
   id: string,
   data: {
@@ -198,5 +223,51 @@ async function checkBudgetWarning(supabase: any, userId: string, categoryId: str
     return `Pengeluaran ${categoryName} bulan ini melebihi batas budget!`;
   }
   return undefined;
+}
+
+export async function exportTransactionsData(params: {
+  search?: string;
+  type?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  categories?: string[];
+  accounts?: string[];
+}) {
+  const supabase = await createClient();
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Unauthorized" };
+
+  const { search, type, dateFrom, dateTo, categories, accounts } = params;
+
+  let query = supabase.from("transactions").select(`
+    *,
+    account:accounts!transactions_account_id_fkey(name),
+    to_account:accounts!transactions_to_account_id_fkey(name),
+    category:categories(name, icon)
+  `);
+
+  if (type && type !== "all") query = query.eq("type", type);
+  if (dateFrom) query = query.gte("date", dateFrom);
+  if (dateTo) query = query.lte("date", dateTo);
+  if (categories && categories.length > 0) query = query.in("category_id", categories);
+  
+  if (accounts && accounts.length > 0) {
+    const accountsStr = accounts.join(",");
+    query = query.or(`account_id.in.(${accountsStr}),to_account_id.in.(${accountsStr})`);
+  }
+
+  if (search) query = query.ilike("notes", `%${search}%`);
+
+  const { data, error } = await query
+    .order("date", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Error exporting transactions:", error);
+    return { error: "Failed to export data" };
+  }
+
+  return { data };
 }
 

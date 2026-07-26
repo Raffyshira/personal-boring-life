@@ -32,6 +32,7 @@ interface TaskStore {
   deleteSubTask: (taskId: string, subTaskId: string) => Promise<void>;
   addLabelToTask: (taskId: string, labelId: string) => Promise<void>;
   removeLabelFromTask: (taskId: string, labelId: string) => Promise<void>;
+  toggleTaskPriority: (taskId: string, is_priority: boolean) => Promise<void>;
 }
 
 export const useTaskStore = create<TaskStore>((set, get) => ({
@@ -73,10 +74,8 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     }));
 
     try {
-      await apiUpdateTask(id, updates);
-      // Refetch to reconcile derived/relational fields (e.g. assignee
-      // details, joined project name) that a raw `updates` patch can't provide.
-      await get().fetchTasks();
+      const response = await apiUpdateTask(id, updates);
+      if (response?.error) throw new Error(response.error);
     } catch (error) {
       console.error("Failed to update task:", error);
       set({ tasks: previousTasks }); // rollback
@@ -91,9 +90,8 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     }));
 
     try {
-      await apiDeleteTask(id);
-      // Refetch for consistency (e.g. if another assignee already left/deleted).
-      await get().fetchTasks();
+      const response = await apiDeleteTask(id);
+      if (response?.error) throw new Error(response.error);
     } catch (error) {
       console.error("Failed to delete task:", error);
       set({ tasks: previousTasks }); // rollback
@@ -102,8 +100,18 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
 
   addSubTask: async (taskId, name) => {
     try {
-      await apiCreateSubTask(taskId, name);
-      await get().fetchTasks();
+      const response = await apiCreateSubTask(taskId, name);
+      if (response?.error) throw new Error(response.error);
+      
+      if (response?.data) {
+        set((state) => ({
+          tasks: state.tasks.map((t) =>
+            t.id === taskId
+              ? { ...t, sub_tasks: [...(t.sub_tasks || []), response.data] }
+              : t
+          ),
+        }));
+      }
     } catch (error) {
       console.error("Failed to add sub-task:", error);
     }
@@ -126,8 +134,8 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     }));
 
     try {
-      await apiUpdateSubTask(subTaskId, { is_completed });
-      await get().fetchTasks();
+      const response = await apiUpdateSubTask(subTaskId, { is_completed });
+      if (response?.error) throw new Error(response.error);
     } catch (error) {
       console.error("Failed to toggle sub-task:", error);
       set({ tasks: previousTasks }); // rollback
@@ -149,8 +157,8 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     }));
 
     try {
-      await apiDeleteSubTask(subTaskId);
-      await get().fetchTasks();
+      const response = await apiDeleteSubTask(subTaskId);
+      if (response?.error) throw new Error(response.error);
     } catch (error) {
       console.error("Failed to delete sub-task:", error);
       set({ tasks: previousTasks }); // rollback
@@ -184,11 +192,29 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     }));
 
     try {
-      await apiRemoveLabelFromTask(taskId, labelId);
-      await get().fetchTasks();
+      const response = await apiRemoveLabelFromTask(taskId, labelId);
+      if (response?.error) throw new Error(response.error);
     } catch (error) {
       console.error("Failed to remove label from task:", error);
       set({ tasks: previousTasks });
+    }
+  },
+
+  toggleTaskPriority: async (taskId, is_priority) => {
+    const previousTasks = get().tasks;
+
+    set((state) => ({
+      tasks: state.tasks.map((t) =>
+        t.id === taskId ? { ...t, is_priority } : t
+      ),
+    }));
+
+    try {
+      const response = await apiUpdateTask(taskId, { is_priority });
+      if (response?.error) throw new Error(response.error);
+    } catch (error) {
+      console.error("Failed to toggle task priority:", error);
+      set({ tasks: previousTasks }); // rollback
     }
   }
 }));

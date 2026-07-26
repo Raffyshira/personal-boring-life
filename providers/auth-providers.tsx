@@ -14,7 +14,8 @@ export function AuthProvider({
     initialUser: User | null
 }) {
     const [user, setUser] = useState<User | null>(initialUser)
-    const supabase = createClient()
+    // Wrap createClient in useState so it's only created once per component lifecycle
+    const [supabase] = useState(() => createClient())
 
     useEffect(() => {
         // Sinkronisasi jika ada perubahan auth (login/logout)

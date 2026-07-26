@@ -5,6 +5,7 @@ import { formatRupiah } from "@/lib/utils";
 import { ArrowUpDown, EllipsisVertical, TrashIcon } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 import { deleteTransaction } from "@/app/actions/transaction";
+import { ConfirmDeleteDialog } from "@/components/dashboard/shared/confirm-delete-dialog";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -153,11 +154,9 @@ export function getTransactionColumns({
         return (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             className="hidden px-0 hover:bg-transparent sm:flex"
           >
             Tanggal Transaksi
-            <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
         );
       },
@@ -184,15 +183,8 @@ export function getTransactionColumns({
       header: ({ column }) => {
         return (
           <div className="flex justify-end pr-4">
-            <Button
-              variant="ghost"
-              onClick={() =>
-                column.toggleSorting(column.getIsSorted() === "asc")
-              }
-              className="px-0 hover:bg-transparent"
-            >
+            <Button variant="ghost" className="px-0 hover:bg-transparent">
               Jumlah Transaksi
-              <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
           </div>
         );
@@ -222,8 +214,39 @@ export function getTransactionColumns({
       id: "actions",
       cell: ({ row }) => {
         const t = row.original;
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        const [isDeleting, setIsDeleting] = React.useState(false);
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        const [showDeleteDialog, setShowDeleteDialog] = React.useState(false);
+
         return (
           <div className="flex justify-end pl-2">
+            <ConfirmDeleteDialog
+              open={showDeleteDialog}
+              title="Hapus Transaksi ?"
+              description={`Apakah kamu yakin ingin menghapus transaksi ${t.category?.name} ini?`}
+              onOpenChange={setShowDeleteDialog}
+              isDeleting={isDeleting}
+              onConfirm={async () => {
+                setIsDeleting(true);
+                const res = await deleteTransaction(t.id);
+                setIsDeleting(false);
+                if (res.error) {
+                  toastManager.add({
+                    title: "Error",
+                    description: res.error,
+                    type: "error",
+                  });
+                } else {
+                  toastManager.add({
+                    title: "Success",
+                    description: "Transaction deleted successfully!",
+                    type: "success",
+                  });
+                  setShowDeleteDialog(false);
+                }
+              }}
+            />
             <Menu>
               <MenuTrigger
                 render={
@@ -252,21 +275,7 @@ export function getTransactionColumns({
 
                   <MenuItem
                     variant="destructive"
-                    onClick={async () => {
-                      const res = await deleteTransaction(t.id);
-                      if (res.error)
-                        toastManager.add({
-                          title: "Error",
-                          description: res.error,
-                          type: "error",
-                        });
-                      else
-                        toastManager.add({
-                          title: "Success",
-                          description: "Transaction deleted successfully!",
-                          type: "success",
-                        });
-                    }}
+                    onClick={() => setShowDeleteDialog(true)}
                   >
                     <TrashIcon aria-hidden="true" />
                     Delete

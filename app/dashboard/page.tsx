@@ -11,7 +11,7 @@ export default async function Page() {
   await generateBillNotifications();
 
   // Mengambil data dashboard tersentralisasi secara paralel
-  const { user, accounts, categories, transactions, subscriptions, jobs } =
+  const { user, accounts, categories, transactions, subscriptions, jobs, tasks, habits } =
     await getDashboardData();
 
   if (!user) return null;
@@ -68,6 +68,8 @@ export default async function Page() {
         categories={categories}
         subscriptions={subscriptions}
         jobs={jobs}
+        tasks={tasks}
+        habits={habits}
       />
     </div>
   );

@@ -39,7 +39,7 @@ export function ConfirmDeleteDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter variant="bare">
+        <AlertDialogFooter>
           <AlertDialogClose
             render={
               <Button

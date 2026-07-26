@@ -14,6 +14,8 @@ import {
   IconBell,
   IconUser,
   IconClipboardList,
+  IconMapPin,
+  IconActivity,
 } from "@tabler/icons-react";
 
 export type SidebarNavItem = {
@@ -32,7 +34,6 @@ export type SidebarNavGroup = {
 
 export const navGroups: SidebarNavGroup[] = [
   {
-    label: "Overview",
     items: [
       {
         title: "Dashboard",
@@ -65,23 +66,14 @@ export const navGroups: SidebarNavGroup[] = [
         icon: <IconTarget />,
       },
       {
-        title: "Task Manager",
+        title: "My Tasks",
+        path: "/dashboard/my-tasks",
         icon: <IconClipboardList />,
-        subItems: [
-          {
-            title: "Overview",
-            path: "/dashboard/task-manager",
-            exact: true,
-          },
-          {
-            title: "My Tasks",
-            path: "/dashboard/task-manager/my-tasks",
-          },
-          {
-            title: "Project Management",
-            path: "/dashboard/task-manager/project-management",
-          },
-        ],
+      },
+      {
+        title: "Habits",
+        path: "/dashboard/habits",
+        icon: <IconActivity />,
       },
     ],
   },
@@ -90,7 +82,7 @@ export const navGroups: SidebarNavGroup[] = [
     items: [
       {
         title: "My Profile",
-        path: "#/settings",
+        path: "/dashboard/profile",
         icon: <IconUser />,
       },
       {

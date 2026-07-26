@@ -12,7 +12,7 @@ export const taskPrioritySchema = z.enum(["low", "normal", "high"]);
 export const taskSchema = z.object({
   name: z.string().min(1, "Task name is required"),
   description: z.string().optional().nullable(),
-  project_id: z.string().uuid().optional().nullable(),
+  project_id: z.uuid().optional().nullable(),
   status: taskStatusSchema.default("todo"),
   priority: taskPrioritySchema.default("normal"),
   start_date: z.string().optional().nullable(),
@@ -22,6 +22,7 @@ export const taskSchema = z.object({
   end_time: z.string().optional().nullable(),
   color: z.string().optional().nullable(),
   link: z.string().optional().nullable(),
+  is_priority: z.boolean().optional().default(false),
 });
 
 export type TaskInput = z.infer<typeof taskSchema>;

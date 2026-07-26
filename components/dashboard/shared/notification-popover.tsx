@@ -22,8 +22,36 @@ import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import { useNotificationStore } from "@/store/notification-store";
 import { toastManager } from "@/components/ui/toast";
+import { id } from "date-fns/locale";
 
 import { useMediaQuery } from "@/hooks/use-media-query";
+
+// Helper for UI styling based on notification type
+function getNotificationUI(notification: any) {
+  // Gunakan title dari metadata jika ada, jika tidak fallback ke mapping type
+  let title = notification.metadata?.title;
+  let icon = <IconBell className="size-5" />;
+  let colorClass = "bg-blue-100 text-primary";
+
+  if (
+    notification.type === "upcoming_bill" ||
+    notification.type === "overdue_bill"
+  ) {
+    title = title || "Tagihan";
+    if (notification.type === "upcoming_bill") {
+      icon = <IconAlertTriangle className="size-5" />;
+      colorClass = "bg-amber-100 text-warning";
+    } else {
+      icon = <IconAlertCircle className="size-5" />;
+      colorClass = "bg-red-100 text-destructive";
+    }
+  } else {
+    // Default fallback
+    title = title || "Sistem";
+  }
+
+  return { title, icon, colorClass };
+}
 
 export function NotificationPopover() {
   const router = useRouter();
@@ -74,16 +102,16 @@ export function NotificationPopover() {
     }
 
     // Dynamic routing
-    if (
-      notification.type === "upcoming_bill" ||
-      notification.type === "overdue_bill"
-    ) {
-      router.push("/dashboard/subscriptions");
-    } else if (notification.link) {
-      router.push(notification.link);
-    } else {
-      router.push("/dashboard/notifications");
-    }
+    // if (
+    //   notification.type === "upcoming_bill" ||
+    //   notification.type === "overdue_bill"
+    // ) {
+    //   router.push("/dashboard/subscriptions");
+    // } else if (notification.link) {
+    //   router.push(notification.link);
+    // } else {
+    //   router.push("/dashboard/notifications");
+    // }
   };
 
   const handleDeleteNotification = async (e: React.MouseEvent, id: string) => {
@@ -135,7 +163,7 @@ export function NotificationPopover() {
             </div>
           </div>
 
-          <div className="-mx-2 flex max-h-[350px] flex-col gap-2 overflow-y-auto px-1">
+          <div className="-mx-4 flex max-h-[350px] flex-col overflow-y-auto">
             {isLoading ? (
               // Skeleton Loading
               Array.from({ length: 3 }).map((_, i) => (
@@ -156,77 +184,60 @@ export function NotificationPopover() {
                 Belum ada notifikasi.
               </div>
             ) : (
-              displayNotifications.map((notification) => (
-                <Card
-                  key={notification.id}
-                  onClick={() => handleNotificationClick(notification)}
-                  className={cn(
-                    "relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 shadow-none before:rounded-md hover:bg-accent",
-                    !notification.is_read
-                      ? "border border-primary/20 shadow before:border-none"
-                      : "border-none border-transparent bg-transparent before:border-none before:shadow-none"
-                  )}
-                >
-                  <div className="flex flex-1 flex-row items-start gap-2">
-                    <div
-                      className={cn(
-                        "mt-0.5 rounded-md p-1",
-                        notification.type === "upcoming_bill"
-                          ? "bg-amber-100 text-warning"
-                          : notification.type === "overdue_bill"
-                            ? "bg-red-100 text-destructive"
-                            : "bg-blue-100 text-primary"
-                      )}
-                    >
-                      {notification.type === "upcoming_bill" ? (
-                        <IconAlertTriangle className="size-5" />
-                      ) : notification.type === "overdue_bill" ? (
-                        <IconAlertCircle className="size-5" />
-                      ) : (
-                        <IconBell className="size-5" />
-                      )}
-                    </div>
-                    <div className="flex w-full flex-col gap-0.5 pr-1">
-                      <div className="flex flex-row items-center justify-between">
-                        <p className="text-xs font-medium">
-                          {notification.type === "upcoming_bill" ||
-                          notification.type === "overdue_bill"
-                            ? "Tagihan"
-                            : "Sistem"}
-                        </p>
-                        <div className="flex items-center gap-1.5 py-1">
-                          <span className="text-[10px] font-light text-muted-foreground">
-                            {formatDistanceToNow(
-                              new Date(notification.created_at),
-                              { addSuffix: true }
-                            )}
-                          </span>
-                          {!notification.is_read && (
-                            <>
-                              <span className="sr-only">Unread</span>
-                              <Dot className="text-primary" />
-                            </>
-                          )}
-                          <button
-                            type="button"
-                            onClick={(e) =>
-                              handleDeleteNotification(e, notification.id)
-                            }
-                            className="ml-1 text-muted-foreground transition-colors hover:text-destructive"
-                            title="Hapus Notifikasi"
-                          >
-                            <IconX className="size-4" />
-                          </button>
-                        </div>
-                      </div>
+              displayNotifications.map((notification) => {
+                const { title, icon, colorClass } =
+                  getNotificationUI(notification);
 
-                      <p className="text-xs font-light text-muted-foreground">
-                        {notification.message}
-                      </p>
+                return (
+                  <div
+                    key={notification.id}
+                    onClick={() => handleNotificationClick(notification)}
+                    className={cn(
+                      "relative flex cursor-pointer items-center px-1 not-first:border-t hover:bg-accent",
+                      !notification.is_read ? "" : ""
+                    )}
+                  >
+                    <div className="flex flex-1 flex-row items-start gap-2 p-2">
+                      <div className={cn("mt-0.5 rounded-md p-1", colorClass)}>
+                        {icon}
+                      </div>
+                      <div className="flex w-full flex-col pr-1">
+                        <div className="flex flex-row items-center justify-between">
+                          <p className="text-xs font-medium">{title}</p>
+                          <div className="flex items-center gap-1.5 py-1">
+                            <span className="text-[10px] font-light text-muted-foreground">
+                              {formatDistanceToNow(
+                                new Date(notification.created_at),
+                                { addSuffix: true }
+                              )}
+                            </span>
+                            {!notification.is_read && (
+                              <>
+                                <span className="sr-only">Unread</span>
+                                <Dot className="text-primary" />
+                              </>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) =>
+                                handleDeleteNotification(e, notification.id)
+                              }
+                              className="ml-1 h-4 text-muted-foreground transition-colors hover:text-destructive"
+                              title="Hapus Notifikasi"
+                            >
+                              <IconX className="size-4" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <p className="text-xs font-light text-muted-foreground">
+                          {notification.message}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </Card>
-              ))
+                );
+              })
             )}
           </div>
 
@@ -234,7 +245,7 @@ export function NotificationPopover() {
             <div className="-mx-4 mt-2 -mb-4 border-t bg-popover p-2">
               <Button
                 variant="ghost"
-                className="w-full text-xs text-muted-foreground"
+                className="w-full rounded-md text-xs text-muted-foreground"
                 size="sm"
                 onClick={() => router.push("/dashboard/notifications")}
               >

@@ -7,6 +7,7 @@ import {
   getPaginatedNotifications,
   markAllAsRead,
   markAsRead,
+  deleteNotification,
 } from "@/app/actions/notification";
 import { toastManager } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
@@ -100,6 +101,33 @@ export function NotificationsView() {
     }
   };
 
+  const handleDeleteNotification = async (id: string) => {
+    try {
+      const res = await deleteNotification(id);
+      if (res.error) {
+        toastManager.add({
+          type: "error",
+          title: "Error",
+          description: res.error,
+        });
+      } else {
+        setData((prev) => prev.filter((n) => n.id !== id));
+        setTotalCount((prev) => Math.max(0, prev - 1));
+        toastManager.add({
+          type: "success",
+          title: "Dihapus",
+          description: "Notifikasi berhasil dihapus.",
+        });
+      }
+    } catch (e) {
+      toastManager.add({
+        type: "error",
+        title: "Error",
+        description: "Gagal menghapus notifikasi.",
+      });
+    }
+  };
+
   const handleNotificationClick = async (notification: any) => {
     if (!notification.is_read) {
       try {
@@ -114,58 +142,67 @@ export function NotificationsView() {
       }
     }
 
-    if (
-      notification.type === "upcoming_bill" ||
-      notification.type === "overdue_bill"
-    ) {
-      router.push("/dashboard/subscriptions");
-    } else if (notification.link) {
-      router.push(notification.link);
-    }
+    // if (
+    //   notification.type === "upcoming_bill" ||
+    //   notification.type === "overdue_bill"
+    // ) {
+    //   router.push("/dashboard/subscriptions");
+    // } else if (notification.link) {
+    //   router.push(notification.link);
+    // }
   };
 
   return (
-    <Frame>
-      <div className="flex flex-1 flex-col gap-4">
-        <FramePanel>
-          <NotificationsHeader onMarkAllAsRead={handleMarkAllAsRead} />
+    <div className="p-4 md:p-6">
+      <Frame>
+        <div className="flex flex-1 flex-col gap-4">
+          <FramePanel className="overflow-hidden p-0">
+            <div className="p-5 pb-0">
+              <NotificationsHeader onMarkAllAsRead={handleMarkAllAsRead} />
 
-          <NotificationsFilters
-            search={search}
-            onSearchChange={setSearch}
-            timeRange={timeRange}
-            onTimeRangeChange={(val) => {
-              setTimeRange(val);
-              setPage(1);
-            }}
-          />
-
-          <Tabs value={status} onValueChange={handleTabChange}>
-            <div className="border-b">
-              <TabsList variant="underline">
-                <TabsTab value="all">Semua</TabsTab>
-                <TabsTab value="unread">Belum Dibaca</TabsTab>
-                <TabsTab value="read">Sudah Dibaca</TabsTab>
-              </TabsList>
+              <NotificationsFilters
+                search={search}
+                onSearchChange={setSearch}
+                timeRange={timeRange}
+                onTimeRangeChange={(val) => {
+                  setTimeRange(val);
+                  setPage(1);
+                }}
+              />
             </div>
 
-            <NotificationsList
-              isLoading={isLoading}
-              data={data}
-              onNotificationClick={handleNotificationClick}
-            />
+            <Tabs value={status} onValueChange={handleTabChange}>
+              <div className="border-y px-5">
+                <TabsList variant="underline" className="-mb-px">
+                  <TabsTab value="all">Semua</TabsTab>
+                  <TabsTab value="unread">Belum Dibaca</TabsTab>
+                  <TabsTab value="read">Sudah Dibaca</TabsTab>
+                </TabsList>
+              </div>
 
-            {!isLoading && (
-              <NotificationsPagination
-                page={page}
-                totalCount={totalCount}
-                limit={limit}
-                onPageChange={setPage}
-              />
-            )}
-          </Tabs>
-        </FramePanel>
-      </div>
-    </Frame>
+              <div className="p-5">
+                <NotificationsList
+                  isLoading={isLoading}
+                  data={data}
+                  onNotificationClick={handleNotificationClick}
+                  onDeleteNotification={handleDeleteNotification}
+                />
+
+                {!isLoading && (
+                  <div className="mt-4">
+                    <NotificationsPagination
+                      page={page}
+                      totalCount={totalCount}
+                      limit={limit}
+                      onPageChange={setPage}
+                    />
+                  </div>
+                )}
+              </div>
+            </Tabs>
+          </FramePanel>
+        </div>
+      </Frame>
+    </div>
   );
 }

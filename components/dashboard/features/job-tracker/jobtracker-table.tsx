@@ -9,7 +9,8 @@ import {
 } from "@/app/actions/job-tracker";
 import { toastManager } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
-import { Plus, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import confetti from "canvas-confetti";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -20,7 +21,6 @@ import {
 } from "@/components/ui/table";
 import {
   Select,
-  SelectContent,
   SelectItem,
   SelectPopup,
   SelectTrigger,
@@ -32,16 +32,11 @@ import {
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  getFilteredRowModel,
   flexRender,
   SortingState,
 } from "@tanstack/react-table";
 import { getJobTrackerColumns } from "./jobtracker-columns";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
+
 import { Label } from "@/components/ui/label";
 import { Frame, FrameHeader, FramePanel } from "@/components/ui/frame";
 
@@ -63,8 +58,6 @@ export default function JobTrackerTable({
   }, [initialData]);
 
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [globalFilter, setGlobalFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const isDesktop = useMediaQuery("md");
   const handleStatusChange = (id: string, newStatus: string) => {
@@ -80,10 +73,21 @@ export default function JobTrackerTable({
     startTransition(async () => {
       try {
         await updateJobApplication(id, { status: newStatus as any });
-        toastManager.add({
-          type: "success",
-          title: `Status updated to ${newStatus}`,
-        });
+        if (newStatus === "Accepted") {
+          confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+          toastManager.add({
+            type: "success",
+            timeout: 10000,
+            title: "Congratulations! 🎉",
+            description:
+              "Selamat ya! Kerja kerasmu, malam-malam tanpa tidur, dan rasa sabarmu waktu nyari kerja akhirnya berbuah manis. Kamu pantas banget dapat posisi ini. Selalu ingat betapa kuatnya kamu bisa melewati proses yang enggak mudah kemarin.",
+          });
+        } else {
+          toastManager.add({
+            type: "success",
+            title: `Status updated to ${newStatus}`,
+          });
+        }
       } catch (error) {
         toastManager.add({
           type: "error",
@@ -126,26 +130,15 @@ export default function JobTrackerTable({
     [items] // Dependency on items to ensure it captures the latest handleStatusChange closure, though typically it's fine
   );
 
-  const columnFilters = React.useMemo(
-    () =>
-      statusFilter === "all" ? [] : [{ id: "status", value: statusFilter }],
-    [statusFilter]
-  );
-
   const table = useReactTable({
     data: items,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter,
-    globalFilterFn: "includesString",
     state: {
       sorting,
-      globalFilter,
-      columnFilters,
     },
     initialState: {
       pagination: {
@@ -156,40 +149,6 @@ export default function JobTrackerTable({
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <div className="flex flex-col gap-4 sm:flex-row">
-        <div className="w-full sm:w-[180px]">
-          <Select
-            value={statusFilter}
-            onValueChange={(val: any) => setStatusFilter(val)}
-          >
-            <SelectTrigger className="bg-background">
-              <span className="flex-1 truncate text-left capitalize">
-                {statusFilter === "all" ? "All Statuses" : statusFilter}
-              </span>
-            </SelectTrigger>
-            <SelectPopup alignItemWithTrigger={false}>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="Saved">Saved</SelectItem>
-              <SelectItem value="Applied">Applied</SelectItem>
-              <SelectItem value="Interviewing">Interviewing</SelectItem>
-              <SelectItem value="Offered">Offered</SelectItem>
-              <SelectItem value="Accepted">Accepted</SelectItem>
-              <SelectItem value="Rejected">Rejected</SelectItem>
-            </SelectPopup>
-          </Select>
-        </div>
-        <InputGroup className="flex-1">
-          <InputGroupInput
-            placeholder="Search company or role..."
-            value={globalFilter ?? ""}
-            onChange={(e) => setGlobalFilter(e.target.value)}
-            className="bg-background pl-9"
-          />
-          <InputGroupAddon align="inline-start">
-            <Search />
-          </InputGroupAddon>
-        </InputGroup>
-      </div>
       <CardFrame className="w-full overflow-hidden">
         <Table variant="card">
           <TableHeader>
@@ -242,8 +201,7 @@ export default function JobTrackerTable({
       {table.getRowModel().rows?.length > 0 && (
         <div className="mt-2 flex items-center justify-between px-4">
           <div className="hidden flex-1 text-sm text-muted-foreground lg:flex">
-            Showing {table.getRowModel().rows.length} of{" "}
-            {table.getFilteredRowModel().rows.length} applications
+            Showing {table.getRowModel().rows.length} applications
           </div>
           <div className="flex w-full items-center gap-8 lg:w-fit">
             <div className="hidden items-center gap-2 lg:flex">

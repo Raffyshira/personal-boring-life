@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { IconEdit, IconTrash } from "@tabler/icons-react";
 import { Badge } from "@/components/ui/badge";
 
+import { ConfirmDeleteDialog } from "@/components/dashboard/shared/confirm-delete-dialog";
+
 type SubscriptionColumnProps = {
   onEdit: (subscription: any) => void;
   onDelete: (subscription: any) => void;
@@ -103,15 +105,21 @@ export const getSubscriptionColumns = ({
           >
             <IconEdit className="size-4" />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
-            onClick={() => onDelete(subscription)}
-            title="Hapus"
-          >
-            <IconTrash className="size-4" />
-          </Button>
+          <ConfirmDeleteDialog
+            title="Hapus Tagihan?"
+            description="Apakah Anda yakin ingin menghapus tagihan ini? Tindakan ini tidak dapat dibatalkan."
+            onConfirm={() => onDelete(subscription)}
+            trigger={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                title="Hapus"
+              >
+                <IconTrash className="size-4" />
+              </Button>
+            }
+          />
         </div>
       );
     },

@@ -94,149 +94,149 @@ export function LoginForm({
 
   return (
     <div className={cn("flex flex-col", className)} {...props}>
-      <Card className="w-full max-w-sm">
-        <CardHeader className="mb-3.5">
-          <CardTitle>Login to your account</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              form.handleSubmit();
-            }}
-          >
-            <FieldGroup>
-              <form.Field
-                name="email"
-                children={(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-                      <Input
+      <div className="w-full pb-6">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          Welcome back
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Sign in to your account to continue.
+        </p>
+      </div>
+      <div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}
+        >
+          <FieldGroup>
+            <form.Field
+              name="email"
+              children={(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid;
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      type="email"
+                      placeholder="m@example.com"
+                      aria-invalid={isInvalid}
+                    />
+                    {isInvalid && (
+                      <FieldError errors={field.state.meta.errors} />
+                    )}
+                  </Field>
+                );
+              }}
+            />
+            <form.Field
+              name="password"
+              children={(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid;
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <div className="flex w-full items-center justify-between">
+                      <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                      <a
+                        href="#"
+                        className="ml-auto inline-block text-xs text-foreground underline-offset-4 hover:underline"
+                      >
+                        Forgot your password?
+                      </a>
+                    </div>
+                    <InputGroup>
+                      <InputGroupInput
                         id={field.name}
                         name={field.name}
+                        type={showPassword ? "text" : "password"}
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(e) => field.handleChange(e.target.value)}
-                        type="email"
-                        placeholder="m@example.com"
-                        aria-invalid={isInvalid}
+                        aria-invalid={isInvalid || undefined}
+                        placeholder="••••••••"
                       />
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
-                    </Field>
-                  );
-                }}
-              />
-              <form.Field
-                name="password"
-                children={(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <div className="flex w-full items-center justify-between">
-                        <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                        <a
-                          href="#"
-                          className="ml-auto inline-block text-xs text-foreground underline-offset-4 hover:underline"
+                      <InputGroupAddon align="inline-end">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
                         >
-                          Forgot your password?
-                        </a>
-                      </div>
-                      <InputGroup>
-                        <InputGroupInput
-                          id={field.name}
-                          name={field.name}
-                          type={showPassword ? "text" : "password"}
-                          value={field.state.value}
-                          onBlur={field.handleBlur}
-                          onChange={(e) => field.handleChange(e.target.value)}
-                          aria-invalid={isInvalid || undefined}
-                        />
-                        <InputGroupAddon align="inline-end">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            onClick={() => setShowPassword((prev) => !prev)}
-                            aria-label={
-                              showPassword ? "Hide password" : "Show password"
-                            }
-                          >
-                            {showPassword ? (
-                              <HugeiconsIcon
-                                icon={ViewOffIcon}
-                                className="size-4"
-                                strokeWidth={2}
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <HugeiconsIcon
-                                icon={ViewIcon}
-                                className="size-4"
-                                strokeWidth={2}
-                                aria-hidden="true"
-                              />
-                            )}
-                          </Button>
-                        </InputGroupAddon>
-                      </InputGroup>
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
-                    </Field>
-                  );
-                }}
-              />
-              <Field>
-                <div className="flex w-full flex-col gap-3.5">
-                  <form.Subscribe
-                    selector={(state) => [state.isSubmitting]}
-                    children={([isSubmitting]) => (
-                      <Button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="w-full"
-                      >
-                        {isSubmitting ? "Logging in..." : "Login"}
-                      </Button>
+                          {showPassword ? (
+                            <HugeiconsIcon
+                              icon={ViewOffIcon}
+                              className="size-4"
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <HugeiconsIcon
+                              icon={ViewIcon}
+                              className="size-4"
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </Button>
+                      </InputGroupAddon>
+                    </InputGroup>
+                    {isInvalid && (
+                      <FieldError errors={field.state.meta.errors} />
                     )}
-                  />
-                  <Button
-                    className="inline-flex items-center"
-                    variant="outline"
-                    onClick={() => {
-                      toastManager.add({
-                        description:
-                          "Please wait while we process your request.",
-                        title: "Loading…",
-                        type: "loading",
-                        data: {
-                          closeable: true,
-                        },
-                      });
-                    }}
-                  >
-                    Login with Google
-                  </Button>
-                </div>
+                  </Field>
+                );
+              }}
+            />
+            <Field>
+              <div className="flex w-full flex-col gap-3.5">
+                <form.Subscribe
+                  selector={(state) => [state.isSubmitting]}
+                  children={([isSubmitting]) => (
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="mb-2 w-full"
+                    >
+                      {isSubmitting ? "Logging in..." : "Login"}
+                    </Button>
+                  )}
+                />
+                {/* <Button
+                  className="inline-flex items-center"
+                  variant="outline"
+                  onClick={() => {
+                    toastManager.add({
+                      description: "Please wait while we process your request.",
+                      title: "Loading…",
+                      type: "loading",
+                      data: {
+                        closeable: true,
+                      },
+                    });
+                  }}
+                >
+                  Login with Google
+                </Button> */}
+              </div>
 
-                <FieldDescription className="mx-auto text-center">
-                  Don&apos;t have an account? <a href="/signup">Sign up</a>
-                </FieldDescription>
-              </Field>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
+              <FieldDescription className="mx-auto text-center">
+                Don&apos;t have an account? <a href="/signup">Sign up</a>
+              </FieldDescription>
+            </Field>
+          </FieldGroup>
+        </form>
+      </div>
     </div>
   );
 }

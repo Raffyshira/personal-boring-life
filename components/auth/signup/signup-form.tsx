@@ -35,6 +35,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@/components/ui/tooltip";
 import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
 import { toastManager } from "@/components/ui/toast";
+import { cn } from "@/lib/utils";
 
 const signupSchema = z
   .object({
@@ -50,7 +51,10 @@ const signupSchema = z
     path: ["confirmPassword"],
   });
 
-export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
+export function SignupForm({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
   const router = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -99,14 +103,16 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   });
 
   return (
-    <Card {...props}>
-      <CardHeader>
-        <CardTitle>Buat akun</CardTitle>
-        <CardDescription>
+    <div className={cn("flex flex-col", className)} {...props} {...props}>
+      <div className="w-full pb-6">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          Buat Akun Baru
+        </h1>
+        <p className="text-sm text-muted-foreground">
           Masukkan informasi Anda di bawah ini untuk membuat akun Anda
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+        </p>
+      </div>
+      <div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -284,19 +290,26 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 <form.Subscribe
                   selector={(state) => [state.isSubmitting]}
                   children={([isSubmitting]) => (
-                    <Button type="submit" disabled={isSubmitting}>
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="mb-2"
+                    >
                       {isSubmitting ? "Sedang membuat akun..." : "Buat Akun"}
                     </Button>
                   )}
                 />
                 <FieldDescription className="px-6 text-center">
-                  Anda sudah punya akun? <a href="/login">Sign in</a>
+                  Anda sudah punya akun?{" "}
+                  <a className="cursor-pointer" href="/login">
+                    Sign in
+                  </a>
                 </FieldDescription>
               </Field>
             </FieldGroup>
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

@@ -77,7 +77,8 @@ export async function generateBillNotifications() {
   return { success: true };
 }
 
-export async function getNotifications() {
+export async function getNotifications(limitCount?: number) {
+  const limit = limitCount || 50;
   const supabase = await createClient();
 
   const {
@@ -91,7 +92,8 @@ export async function getNotifications() {
     .from("notifications")
     .select("*")
     .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(limit);
 
   if (error) {
     return { error: error.message };
@@ -260,3 +262,38 @@ export async function getPaginatedNotifications({
 
   return { data, count };
 }
+
+// export async function createNotification(payload: {
+//   userId: string;
+//   type: string;
+//   message: string;
+//   referenceId?: string;
+//   link?: string;
+//   metadata?: Record<string, any>;
+// }) {
+//   const supabase = await createClient();
+
+//   const {
+//     data: { user },
+//   } = await supabase.auth.getUser();
+//   if (!user) {
+//     return { error: "User not authenticated" };
+//   }
+
+//   const { data, error } = await supabase.from("notifications").insert([
+//     {
+//       user_id: payload.userId,
+//       type: payload.type,
+//       message: payload.message,
+//       reference_id: payload.referenceId || null,
+//       link: payload.link || null,
+//       metadata: payload.metadata || {},
+//     },
+//   ]);
+
+//   if (error) {
+//     return { error: error.message };
+//   }
+
+//   return { success: true, data };
+// }

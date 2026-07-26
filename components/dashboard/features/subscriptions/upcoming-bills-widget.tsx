@@ -45,7 +45,7 @@ export function UpcomingBillsWidget({
         (a, b) =>
           new Date(a.due_date).getTime() - new Date(b.due_date).getTime()
       )
-      .slice(0, 2); // Show top 4
+      .slice(0, 3); // Show top 4
   }, [subscriptions]);
 
   const handleMarkAsPaid = async (id: string, name: string) => {
@@ -115,10 +115,24 @@ export function UpcomingBillsWidget({
   };
 
   return (
-    <DashboardCard className="relative flex h-fit flex-col rounded-none border-none bg-transparent before:rounded-none md:mt-auto">
-      <CardHeader>
-        <CardTitle>Tagihan & Langganan</CardTitle>
-        <CardDescription>Pengingat tagihan bulanan Anda.</CardDescription>
+    <DashboardCard className="relative flex h-[500px] flex-col rounded-none border-none bg-transparent before:rounded-none md:mt-auto">
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div className="flex flex-col gap-1.5">
+          <CardTitle>Tagihan & Langganan</CardTitle>
+          <CardDescription>Pengingat tagihan bulanan Anda.</CardDescription>
+        </div>
+
+        {activeSubscriptions && activeSubscriptions.length > 0 && (
+          <div>
+            <Button
+              size="xs"
+              variant="link"
+              render={<a href="/dashboard/subscriptions" />}
+            >
+              Lihat Semua
+            </Button>
+          </div>
+        )}
       </CardHeader>
 
       <CardContent className="flex-1 overflow-hidden px-4">
@@ -133,7 +147,7 @@ export function UpcomingBillsWidget({
               const isLoading = loadingIds.includes(sub.id);
 
               return (
-                <CardFrame key={sub.id} className="w-full max-w-sm">
+                <CardFrame key={sub.id} className="mt-1.5 w-full max-w-sm">
                   <Card>
                     <div className="flex items-center justify-between p-4">
                       <div className="flex h-full items-start justify-start gap-3">
@@ -200,19 +214,6 @@ export function UpcomingBillsWidget({
                 </CardFrame>
               );
             })}
-          </div>
-        )}
-
-        {activeSubscriptions && activeSubscriptions.length > 0 && (
-          <div className="absolute inset-x-0 bottom-0 flex h-16 items-center justify-center bg-background mask-t-from-30%">
-            <Button
-              className="relative"
-              variant="ghost"
-              render={<a href="/dashboard/subscriptions" />}
-            >
-              Kelola Semua
-              <IconArrowRight aria-hidden="true" />
-            </Button>
           </div>
         )}
       </CardContent>

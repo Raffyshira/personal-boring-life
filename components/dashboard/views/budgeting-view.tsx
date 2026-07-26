@@ -2,7 +2,8 @@
 
 import React, { useState, useMemo } from "react";
 import { format, addMonths, subMonths } from "date-fns";
-import { IconPlus, IconCopy, IconSettings } from "@tabler/icons-react";
+import { IconPlus, IconCopy, IconSettings, IconHelp } from "@tabler/icons-react";
+import { useOnboarding } from "@/components/providers/onboarding-provider";
 import {
   BudgetDialog,
   CategoryManagerDialog,
@@ -19,6 +20,7 @@ import {
   ActionConfig,
 } from "@/components/dashboard/shared/actions-button";
 import { ConfirmDeleteDialog } from "../shared/confirm-delete-dialog";
+import { Card } from "@/components/ui/card";
 
 type BudgetingViewProps = {
   categories: any[];
@@ -44,6 +46,7 @@ export default function BudgetingView({
   const [editingBudget, setEditingBudget] = useState<any | null>(null);
   const [budgetToDelete, setBudgetToDelete] = useState<any | null>(null);
   const [isDeletingBudget, setIsDeletingBudget] = useState(false);
+  const { startTour, isLoading } = useOnboarding();
 
   const currentPeriod = format(currentDate, "yyyy-MM");
   const displayMonth = format(currentDate, "MMMM yyyy");
@@ -95,6 +98,19 @@ export default function BudgetingView({
       setLocalExpectedIncome("");
     }
   }, [currentPeriod, currentPlan]);
+
+  const BUDGET_TOUR_STEPS = useMemo(() => [
+    { element: '#tour-budget-income', popover: { title: 'Pemasukan Target', description: 'Atur estimasi pemasukan bulan ini agar sistem dapat menghitung alokasi 50/30/20 secara otomatis.' } },
+    { element: '#tour-budget-summary', popover: { title: 'Ringkasan Budget', description: 'Pantau total budget yang dialokasikan dibandingkan dengan total pengeluaran aktual Anda bulan ini.' } },
+    { element: '#tour-budget-list', popover: { title: 'Daftar Budget', description: 'Kelola budget setiap kategori di sini. Kategori dengan warna indikator Oranye menandakan pengeluaran lebih cepat dari batas aman harian.' } },
+    { element: '#tour-budget-actions', popover: { title: 'Aksi Budget', description: 'Gunakan tombol ini untuk menambah budget baru atau menyalin budget dari bulan sebelumnya agar lebih cepat.' } }
+  ], []);
+
+  React.useEffect(() => {
+    if (!isLoading) {
+      setTimeout(() => startTour('budget_tour', BUDGET_TOUR_STEPS), 500);
+    }
+  }, [isLoading, startTour, BUDGET_TOUR_STEPS]);
 
   const handleSaveExpectedIncome = async () => {
     const val = Number(localExpectedIncome.replace(/\D/g, ""));
@@ -198,7 +214,7 @@ export default function BudgetingView({
       variant: "secondary",
     },
     {
-      label: "Salin Bulan Lalu",
+      label: "Salin Budget Bulan Lalu",
       icon: <IconCopy className="mr-2 size-4" />,
       onClick: () => setCloneOpen(true),
       variant: "outline",
@@ -212,74 +228,108 @@ export default function BudgetingView({
         setBudgetOpen(true);
       },
     },
+    {
+      label: "Bantuan",
+      icon: <IconHelp className="size-4 text-muted-foreground" />,
+      onClick: () => startTour('budget_tour', BUDGET_TOUR_STEPS, true),
+      variant: "ghost",
+      className: "px-2"
+    }
   ];
 
   return (
     <div className="flex flex-col gap-6">
-      <BudgetHeader
-        displayMonth={displayMonth}
-        onPrevMonth={handlePrevMonth}
-        onNextMonth={handleNextMonth}
-      />
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <BudgetIncomeCard
-          pillars={pillars}
-          expectedIncome={expectedIncome}
-          targets={targets}
-          localExpectedIncome={localExpectedIncome}
-          isSavingPlan={isSavingPlan}
-          onLocalExpectedIncomeChange={setLocalExpectedIncome}
-          onSaveExpectedIncome={handleSaveExpectedIncome}
+      <Card className="flex flex-col gap-4 p-4">
+        <BudgetHeader
+          displayMonth={displayMonth}
+          onPrevMonth={handlePrevMonth}
+          onNextMonth={handleNextMonth}
         />
 
-        <BudgetSummaryCard
-          totalSpent={totalSpent}
-          totalBudget={totalBudget}
-          totalProgress={totalProgress}
-        />
-      </div>
+        <div className="grid gap-6 md:grid-cols-2">
+          <div id="tour-budget-income">
+            <BudgetIncomeCard
+              pillars={pillars}
+              expectedIncome={expectedIncome}
+              targets={targets}
+              localExpectedIncome={localExpectedIncome}
+              isSavingPlan={isSavingPlan}
+              onLocalExpectedIncomeChange={setLocalExpectedIncome}
+              onSaveExpectedIncome={handleSaveExpectedIncome}
+            />
+          </div>
 
-      <div className="mt-4 flex justify-between gap-4 sm:flex-row sm:items-center">
-        <h2 className="text-xl font-semibold">Daftar Budget</h2>
-        <ActionButtons actions={actions} />
-        <CategoryManagerDialog
-          categories={categories}
-          pillars={pillars}
-          open={categoryOpen}
-          onOpenChange={setCategoryOpen}
-          showTrigger={false}
-        />
-        <CloneBudgetDialog
-          budgets={budgets}
-          categories={categories}
-          currentPeriod={currentPeriod}
-          open={cloneOpen}
-          onOpenChange={setCloneOpen}
-          showTrigger={false}
-        />
-        <BudgetDialog
-          categories={categories}
-          period={currentPeriod}
-          budgetToEdit={editingBudget}
-          open={budgetOpen}
-          onOpenChange={(open) => {
-            setBudgetOpen(open);
-            if (!open) setTimeout(() => setEditingBudget(null), 200);
-          }}
-          showTrigger={false}
-        />
-      </div>
+          <div id="tour-budget-summary">
+            <BudgetSummaryCard
+              totalSpent={totalSpent}
+              totalBudget={totalBudget}
+              totalProgress={totalProgress}
+            />
+          </div>
+        </div>
+      </Card>
 
-      <div className="flex flex-col gap-2">
-        {pillars.map((p) => (
+      <Card className="flex flex-col gap-4 p-4" id="tour-budget-list">
+        <div className="flex justify-between gap-4 sm:flex-row sm:items-center">
+          <h2 className="text-xl font-semibold">Daftar Budget</h2>
+          <div id="tour-budget-actions">
+            <ActionButtons actions={actions} />
+          </div>
+          <CategoryManagerDialog
+            categories={categories}
+            pillars={pillars}
+            open={categoryOpen}
+            onOpenChange={setCategoryOpen}
+            showTrigger={false}
+          />
+          <CloneBudgetDialog
+            budgets={budgets}
+            categories={categories}
+            currentPeriod={currentPeriod}
+            open={cloneOpen}
+            onOpenChange={setCloneOpen}
+            showTrigger={false}
+          />
+          <BudgetDialog
+            categories={categories}
+            period={currentPeriod}
+            budgetToEdit={editingBudget}
+            open={budgetOpen}
+            onOpenChange={(open) => {
+              setBudgetOpen(open);
+              if (!open) setTimeout(() => setEditingBudget(null), 200);
+            }}
+            showTrigger={false}
+          />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          {pillars.map((p) => (
+            <BudgetGroup
+              key={p.id}
+              displayMonth={currentDate}
+              title={`${p.name} (${p.percentage}%)`}
+              groupKey={p.id}
+              items={groupedBudgets[p.id] || []}
+              allocated={allocatedSums[p.id] || 0}
+              target={targets[p.id] || 0}
+              expectedIncome={expectedIncome}
+              spentByCategory={spentByCategory}
+              categories={categories}
+              onEditBudget={(budget) => {
+                setEditingBudget(budget);
+                setBudgetOpen(true);
+              }}
+              onDeleteBudget={setBudgetToDelete}
+            />
+          ))}
           <BudgetGroup
-            key={p.id}
-            title={`${p.name} (${p.percentage}%)`}
-            groupKey={p.id}
-            items={groupedBudgets[p.id] || []}
-            allocated={allocatedSums[p.id] || 0}
-            target={targets[p.id] || 0}
+            displayMonth={currentDate}
+            title="Lainnya (Belum Masuk Pilar)"
+            groupKey="uncategorized"
+            items={groupedBudgets.uncategorized}
+            allocated={allocatedSums.uncategorized || 0}
+            target={0}
             expectedIncome={expectedIncome}
             spentByCategory={spentByCategory}
             categories={categories}
@@ -289,23 +339,9 @@ export default function BudgetingView({
             }}
             onDeleteBudget={setBudgetToDelete}
           />
-        ))}
-        <BudgetGroup
-          title="Lainnya (Belum Masuk Pilar)"
-          groupKey="uncategorized"
-          items={groupedBudgets.uncategorized}
-          allocated={allocatedSums.uncategorized || 0}
-          target={0}
-          expectedIncome={expectedIncome}
-          spentByCategory={spentByCategory}
-          categories={categories}
-          onEditBudget={(budget) => {
-            setEditingBudget(budget);
-            setBudgetOpen(true);
-          }}
-          onDeleteBudget={setBudgetToDelete}
-        />
-      </div>
+        </div>
+      </Card>
+
       <ConfirmDeleteDialog
         open={!!budgetToDelete}
         onOpenChange={(open) => !open && setBudgetToDelete(null)}

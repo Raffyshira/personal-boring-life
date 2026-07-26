@@ -5,16 +5,9 @@ import { formatRupiah } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  ResponsiveDialog,
+  ResponsiveDialogClose,
+} from "@/components/dashboard/shared/responsive-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { toastManager } from "@/components/ui/toast";
 import { bulkUpsertBudgets } from "@/app/actions/budget";
@@ -131,105 +124,98 @@ export function CloneBudgetDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {showTrigger && trigger && <DialogTrigger render={trigger} />}
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Salin Budget Bulan Lalu</DialogTitle>
-          <DialogDescription>
-            Pilih kategori budget dari bulan sebelumnya ({previousPeriod}) yang
-            ingin Anda terapkan di bulan ini ({currentPeriod}).
-          </DialogDescription>
-        </DialogHeader>
-
-        <DialogPanel className="flex flex-col gap-4">
-          {prevBudgets.length === 0 ? (
-            <div className="py-6 text-center text-muted-foreground">
-              Tidak ada data budget di bulan sebelumnya.
-            </div>
-          ) : (
-            <>
-              <div className="flex items-center space-x-2 border-b pb-4">
-                <Checkbox
-                  id="select-all"
-                  checked={
-                    selectedIds.size === prevBudgets.length &&
-                    prevBudgets.length > 0
-                  }
-                  onCheckedChange={toggleAll}
-                />
-                <label
-                  htmlFor="select-all"
-                  className="cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Pilih Semua Kategori
-                </label>
-              </div>
-
-              <div className="flex max-h-[40vh] flex-col gap-3 overflow-y-auto pr-2">
-                {prevBudgets.map((budget) => {
-                  const category = categories.find(
-                    (c) => c.id === budget.category_id
-                  );
-                  const isChecked = selectedIds.has(budget.id);
-                  const existsInCurrent = currBudgets.some(
-                    (cb) => cb.category_id === budget.category_id
-                  );
-
-                  return (
-                    <div
-                      key={budget.id}
-                      className="flex cursor-pointer items-center space-x-3 rounded-md p-2 hover:bg-accent/50"
-                      onClick={() => toggleSelection(budget.id)}
-                    >
-                      <Checkbox
-                        id={`budget-${budget.id}`}
-                        checked={isChecked}
-                        onCheckedChange={() => toggleSelection(budget.id)}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                      <div className="flex flex-1 items-center justify-between">
-                        <label
-                          htmlFor={`budget-${budget.id}`}
-                          className="flex cursor-pointer flex-col gap-1 text-sm leading-none font-medium"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <span>{category?.name || "Unknown Category"}</span>
-                          {existsInCurrent && (
-                            <span className="text-[10px] font-normal text-amber-500">
-                              Sudah diatur bulan ini (Akan ditimpa)
-                            </span>
-                          )}
-                        </label>
-                        <span className="text-sm text-muted-foreground">
-                          {formatRupiah(Number(budget.amount))}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </DialogPanel>
-
-        <DialogFooter className="flex justify-between sm:justify-end">
-          <div className="flex w-full justify-end gap-2">
-            <DialogClose render={<Button variant="ghost">Batal</Button>} />
-            <Button
-              onClick={handleSubmit}
-              disabled={
-                isSubmitting ||
-                selectedIds.size === 0 ||
-                prevBudgets.length === 0
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={handleOpenChange}
+      trigger={showTrigger && trigger ? trigger : undefined}
+      title="Salin Budget Bulan Lalu"
+      description={`Pilih kategori budget dari bulan sebelumnya (${previousPeriod}) yang ingin Anda terapkan di bulan ini (${currentPeriod}).`}
+      panelClassName="flex flex-col gap-4"
+      footer={
+        <div className="flex w-full justify-end gap-2">
+          <ResponsiveDialogClose
+            render={<Button variant="ghost">Batal</Button>}
+          />
+          <Button
+            onClick={handleSubmit}
+            disabled={
+              isSubmitting || selectedIds.size === 0 || prevBudgets.length === 0
+            }
+          >
+            {isSubmitting ? <Spinner className="mr-2" /> : null}
+            Salin {selectedIds.size > 0 ? `(${selectedIds.size})` : ""}
+          </Button>
+        </div>
+      }
+    >
+      {prevBudgets.length === 0 ? (
+        <div className="py-6 text-center text-muted-foreground">
+          Tidak ada data budget di bulan sebelumnya.
+        </div>
+      ) : (
+        <>
+          <div className="flex items-center space-x-2 border-b pb-4">
+            <Checkbox
+              id="select-all"
+              checked={
+                selectedIds.size === prevBudgets.length &&
+                prevBudgets.length > 0
               }
+              onCheckedChange={toggleAll}
+            />
+            <label
+              htmlFor="select-all"
+              className="cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
-              {isSubmitting ? <Spinner className="mr-2" /> : null}
-              Salin {selectedIds.size > 0 ? `(${selectedIds.size})` : ""}
-            </Button>
+              Pilih Semua Kategori
+            </label>
           </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+
+          <div className="flex max-h-[40vh] flex-col gap-3 overflow-y-auto pr-2">
+            {prevBudgets.map((budget) => {
+              const category = categories.find(
+                (c) => c.id === budget.category_id
+              );
+              const isChecked = selectedIds.has(budget.id);
+              const existsInCurrent = currBudgets.some(
+                (cb) => cb.category_id === budget.category_id
+              );
+
+              return (
+                <div
+                  key={budget.id}
+                  className="flex cursor-pointer items-center space-x-3 rounded-md p-2 hover:bg-accent/50"
+                  onClick={() => toggleSelection(budget.id)}
+                >
+                  <Checkbox
+                    id={`budget-${budget.id}`}
+                    checked={isChecked}
+                    onCheckedChange={() => toggleSelection(budget.id)}
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                  <div className="flex flex-1 items-center justify-between">
+                    <label
+                      htmlFor={`budget-${budget.id}`}
+                      className="flex cursor-pointer flex-col gap-1 text-sm leading-none font-medium"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <span>{category?.name || "Unknown Category"}</span>
+                      {existsInCurrent && (
+                        <span className="text-[10px] font-normal text-amber-500">
+                          Sudah diatur bulan ini (Akan ditimpa)
+                        </span>
+                      )}
+                    </label>
+                    <span className="text-sm text-muted-foreground">
+                      {formatRupiah(Number(budget.amount))}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </ResponsiveDialog>
   );
 }

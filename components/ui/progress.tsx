@@ -7,8 +7,9 @@ import { cn } from "@/lib/utils";
 export function Progress({
   className,
   children,
+  pacingValue,
   ...props
-}: ProgressPrimitive.Root.Props): React.ReactElement {
+}: ProgressPrimitive.Root.Props & { pacingValue?: number }): React.ReactElement {
   return (
     <ProgressPrimitive.Root
       className={cn("flex w-full flex-col gap-2", className)}
@@ -18,7 +19,7 @@ export function Progress({
       {children ? (
         children
       ) : (
-        <ProgressTrack>
+        <ProgressTrack pacingValue={pacingValue}>
           <ProgressIndicator />
         </ProgressTrack>
       )}
@@ -41,17 +42,28 @@ export function ProgressLabel({
 
 export function ProgressTrack({
   className,
+  pacingValue,
+  children,
   ...props
-}: ProgressPrimitive.Track.Props): React.ReactElement {
+}: ProgressPrimitive.Track.Props & { pacingValue?: number }): React.ReactElement {
   return (
     <ProgressPrimitive.Track
       className={cn(
-        "block h-1.5 w-full overflow-hidden rounded-full bg-input",
+        "relative block h-1.5 w-full overflow-hidden rounded-full bg-input",
         className,
       )}
       data-slot="progress-track"
       {...props}
-    />
+    >
+      {children}
+      {pacingValue !== undefined && (
+        <div
+          className="absolute top-0 bottom-0 z-10 w-1 bg-foreground/40 shadow-[0_0_2px_rgba(0,0,0,0.5)]"
+          style={{ left: `calc(${Math.min(Math.max(pacingValue, 0), 100)}% - 2px)` }}
+          title={`Pacing marker`}
+        />
+      )}
+    </ProgressPrimitive.Track>
   );
 }
 

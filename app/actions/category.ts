@@ -10,6 +10,7 @@ export async function upsertCategory(data: {
   icon?: string
   pillar_id?: string | null
   parent_id?: string | null
+  is_fixed_expense?: boolean
 }) {
   const supabase = await createClient()
 
@@ -27,6 +28,7 @@ export async function upsertCategory(data: {
     icon: data.icon || 'HelpCircle',
     pillar_id: data.type === 'expense' ? data.pillar_id || null : null,
     parent_id: data.type === 'expense' ? data.parent_id || null : null,
+    is_fixed_expense: data.type === 'expense' ? data.is_fixed_expense || false : false,
   }
 
   let error;

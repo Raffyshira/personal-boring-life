@@ -6,17 +6,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { ResponsiveDialog, ResponsiveDialogClose } from "@/components/dashboard/shared/responsive-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { toastManager } from "@/components/ui/toast";
 import { upsertPillar, deletePillar } from "@/app/actions/pillar";
@@ -121,29 +111,25 @@ export function PillarManagerDialog({ pillars, trigger }: Props) {
   const isTotalPerfect = totalPercentage === 100;
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(val) => {
-        setOpen(val);
-        if (!val) {
-          setEditingPillar(null);
-          form.reset();
-        }
-      }}
-    >
-      <DialogTrigger render={trigger} />
-      <DialogContent className="flex max-h-[80vh] max-w-2xl flex-col">
-        <DialogHeader>
-          <DialogTitle>Atur Pilar Budget</DialogTitle>
-          <DialogDescription>
-            Kelola pilar alokasi keuangan Anda (misal: Kebutuhan, Keinginan,
-            Tabungan) beserta target persentasenya.
-          </DialogDescription>
-        </DialogHeader>
-
-        <DialogPanel className="flex min-h-0 flex-1 flex-col gap-6 md:flex-row">
-          {/* List Pilar */}
-          <div className="flex flex-1 flex-col overflow-hidden rounded-md border">
+    <>
+      <ResponsiveDialog
+        open={open}
+        onOpenChange={(val) => {
+          setOpen(val);
+          if (!val) {
+            setEditingPillar(null);
+            form.reset();
+          }
+        }}
+        trigger={trigger}
+        title="Atur Pilar Budget"
+        description="Kelola pilar alokasi keuangan Anda (misal: Kebutuhan, Keinginan, Tabungan) beserta target persentasenya."
+        className="flex max-h-[80vh] max-w-2xl flex-col"
+        panelClassName="flex min-h-0 flex-1 flex-col gap-6 md:flex-row"
+        footer={<ResponsiveDialogClose render={<Button variant="outline">Tutup</Button>} />}
+      >
+        {/* List Pilar */}
+        <div className="flex flex-1 flex-col overflow-hidden rounded-md border">
             <div className="flex items-center justify-between border-b bg-muted px-4 py-2 text-sm font-medium">
               <span>Daftar Pilar</span>
               {/* <Button
@@ -332,12 +318,7 @@ export function PillarManagerDialog({ pillars, trigger }: Props) {
               </div>
             </form>
           </div>
-        </DialogPanel>
-
-        <DialogFooter className="mt-4 pt-4">
-          <DialogClose render={<Button variant="outline">Tutup</Button>} />
-        </DialogFooter>
-      </DialogContent>
+      </ResponsiveDialog>
 
       <ConfirmDeleteDialog
         open={!!pillarToDelete}
@@ -347,6 +328,6 @@ export function PillarManagerDialog({ pillars, trigger }: Props) {
         onConfirm={() => handleDelete(pillarToDelete?.id)}
         isDeleting={isDeleting}
       />
-    </Dialog>
+    </>
   );
 }

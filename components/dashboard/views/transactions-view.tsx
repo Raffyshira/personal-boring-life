@@ -1,42 +1,63 @@
-import { getDashboardData } from "@/app/dashboard/data";
-import { TransactionsList } from "@/components/dashboard/features/transactions";
+import {
+  getDashboardData,
+  getPaginatedTransactions,
+} from "@/app/dashboard/data";
 import { GlobalActionButtons } from "@/components/dashboard/shared/actions-button";
+import { TransactionsList } from "@/components/dashboard/features/transactions";
 import { Frame, FramePanel } from "@/components/ui/frame";
 
-export default async function TransactionsPage() {
-  const { user, accounts, categories, transactions } = await getDashboardData();
+export default async function TransactionsPage({
+  searchParams,
+}: {
+  searchParams?: { [key: string]: string | string[] | undefined };
+}) {
+  const { user, accounts, categories } = await getDashboardData();
 
   if (!user) return null;
 
-  return (
-    <Frame>
-      <div className="flex flex-1 flex-col gap-4">
-        <FramePanel>
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex flex-col gap-1">
-              <h1 className="text-2xl leading-tight font-semibold">
-                Transaksi
-              </h1>
-              <p className="text-base text-muted-foreground">
-                Kelola dan lihat semua transaksi Anda.
-              </p>
-            </div>
-            <GlobalActionButtons
-              accounts={accounts}
-              categories={categories}
-              hideAddAccount
-            />
-          </div>
+  const page = searchParams?.page ? parseInt(searchParams.page as string) : 1;
+  const pageSize = searchParams?.pageSize
+    ? parseInt(searchParams.pageSize as string)
+    : 10;
+  const search = (searchParams?.search as string) || "";
+  const type = (searchParams?.type as string) || "all";
+  const dateFrom = searchParams?.dateFrom as string | undefined;
+  const dateTo = searchParams?.dateTo as string | undefined;
 
-          <div className="flex-1 bg-background">
-            <TransactionsList
-              transactions={transactions}
-              accounts={accounts}
-              categories={categories}
-            />
-          </div>
-        </FramePanel>
-      </div>
-    </Frame>
+  let categoriesParam: string[] = [];
+  if (searchParams?.categories) {
+    categoriesParam = Array.isArray(searchParams.categories)
+      ? searchParams.categories
+      : (searchParams.categories as string).split(",");
+  }
+
+  let accountsParam: string[] = [];
+  if (searchParams?.accounts) {
+    accountsParam = Array.isArray(searchParams.accounts)
+      ? searchParams.accounts
+      : (searchParams.accounts as string).split(",");
+  }
+
+  const { data: transactions, count: totalCount } =
+    await getPaginatedTransactions({
+      page,
+      pageSize,
+      search,
+      type,
+      dateFrom,
+      dateTo,
+      categories: categoriesParam,
+      accounts: accountsParam,
+    });
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <TransactionsList
+        transactions={transactions}
+        totalCount={totalCount}
+        accounts={accounts}
+        categories={categories}
+      />
+    </div>
   );
 }

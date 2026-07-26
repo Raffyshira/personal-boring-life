@@ -43,9 +43,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AccountDialog } from "../account/account-dialog";
-import { HandCoins, Pencil, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  HandCoins,
+  Pencil,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import { DashboardCard } from "../../shared/dashboard-card";
 import { cn } from "@/lib/utils";
+import { IconCircleCheck, IconClock } from "@tabler/icons-react";
 
 type SummaryCardsProps = {
   totalBalance: number;
@@ -59,6 +67,7 @@ type SummaryCardsProps = {
   }[];
   transactions?: any[];
   jobs?: any[];
+  tasks: any[];
 };
 
 export function SummaryCards({
@@ -68,6 +77,7 @@ export function SummaryCards({
   accounts,
   transactions = [],
   jobs = [],
+  tasks = [],
 }: SummaryCardsProps) {
   const isDesktop = useMediaQuery("md");
   const [open, setOpen] = useState(false);
@@ -284,13 +294,25 @@ export function SummaryCards({
 
       <DashboardCard className="@container/card border-none before:rounded-none">
         <CardHeader>
-          <CardDescription>Wawancara Mendatang</CardDescription>
+          <CardDescription>Tugas Aktif</CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {upcomingInterviews}
+            {tasks.filter((t) => t.status !== "completed").length}
           </p>
         </CardContent>
+        <CardFooter className="gap-2 border-t text-sm">
+          <div className="flex w-full items-center justify-start gap-3 text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <IconCircleCheck className="size-3.5 text-emerald-500" />{" "}
+              {tasks.filter((t) => t.status === "completed").length} Selesai
+            </span>
+            <span className="flex items-center gap-1.5">
+              <IconClock className="size-3.5 text-amber-500" />{" "}
+              {tasks.filter((t) => t.status === "in_progress").length} Diproses
+            </span>
+          </div>
+        </CardFooter>
       </DashboardCard>
 
       <DashboardCard className="@container/card border-none before:rounded-none">
@@ -302,6 +324,30 @@ export function SummaryCards({
             {activeApplications}
           </p>
         </CardContent>
+        <CardFooter className="gap-2 border-t pt-4 text-xs">
+          <div className="flex w-full flex-wrap items-center justify-start gap-3 text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <IconCircleCheck className="size-3.5 text-emerald-500" />{" "}
+              {jobs.filter((t) => t.status === "Applied").length} Apply
+            </span>
+            <span className="flex items-center gap-1.5">
+              <IconClock className="size-3.5 text-amber-500" />{" "}
+              {jobs.filter((t) => t.status === "Interviewing").length} Interview
+            </span>
+            <span className="flex items-center gap-1.5">
+              <IconCircleCheck className="size-3.5 text-blue-500" />{" "}
+              {jobs.filter((t) => t.status === "Offered").length} Offer
+            </span>
+            <span className="flex items-center gap-1.5">
+              <div className="size-2 rounded-full bg-rose-500" />{" "}
+              {jobs.filter((t) => t.status === "Rejected").length} Rejected
+            </span>
+            <span className="flex items-center gap-1.5">
+              <IconCircleCheck className="size-3.5 text-emerald-600" />{" "}
+              {jobs.filter((t) => t.status === "Accepted").length} Accepted
+            </span>
+          </div>
+        </CardFooter>
       </DashboardCard>
     </>
   );

@@ -28,6 +28,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { IconPlus } from "@tabler/icons-react";
 import { useProjectStore } from "@/store/project-store";
+import { ProjectDialog } from "@/components/dashboard/features/project/project-dialog";
 
 export function NavProjects({ projects }: { projects: Project[] }) {
   const { isMobile, setOpenMobile } = useSidebar();

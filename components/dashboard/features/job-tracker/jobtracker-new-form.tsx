@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -32,8 +33,8 @@ export function JobTrackerNewForm({
   loading,
 }: JobTrackerNewFormProps) {
   return (
-    <div className="overflow-y-auto pr-1 pb-4">
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="overflow-y-auto">
+      <form id="new-form" onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="company_name">Company Name *</Label>
           <Input
@@ -75,13 +76,13 @@ export function JobTrackerNewForm({
         {["Interviewing", "Offered", "Accepted"].includes(status) && (
           <div className="space-y-2">
             <Label htmlFor="interview_date">Interview Date</Label>
-            <Input id="interview_date" name="interview_date" type="date" />
+            <DatePicker id="interview_date" name="interview_date" />
           </div>
         )}
         {["Offered", "Accepted"].includes(status) && (
           <div className="space-y-2">
             <Label htmlFor="offer_deadline">Offer Deadline</Label>
-            <Input id="offer_deadline" name="offer_deadline" type="date" />
+            <DatePicker id="offer_deadline" name="offer_deadline" />
           </div>
         )}
         <div className="space-y-2">
@@ -124,11 +125,7 @@ export function JobTrackerNewForm({
           </div>
           <div className="col-span-2 space-y-2 sm:col-span-2">
             <Label htmlFor="location">Location</Label>
-            <Input
-              id="location"
-              name="location"
-              placeholder="e.g. Jakarta"
-            />
+            <Input id="location" name="location" placeholder="e.g. Jakarta" />
           </div>
         </div>
         <div className="flex flex-col gap-2">
@@ -140,10 +137,7 @@ export function JobTrackerNewForm({
               aria-label="Min value"
               render={<NumberFieldGroup />}
             >
-              <NumberFieldInput
-                className="pl-1 text-left"
-                placeholder="From"
-              />
+              <NumberFieldInput className="text-left" placeholder="From" />
             </NumberField>
             <GroupSeparator />
             <NumberField
@@ -152,10 +146,7 @@ export function JobTrackerNewForm({
               aria-label="Max value"
               render={<NumberFieldGroup />}
             >
-              <NumberFieldInput
-                className="pl-1 text-left"
-                placeholder="To"
-              />
+              <NumberFieldInput className="text-left" placeholder="To" />
             </NumberField>
           </Group>
         </div>
@@ -167,12 +158,6 @@ export function JobTrackerNewForm({
             placeholder="Any additional information..."
             rows={4}
           />
-        </div>
-        <div className="flex flex-col gap-2 pt-4">
-          <Button type="submit" disabled={loading}>
-            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Add Application
-          </Button>
         </div>
       </form>
     </div>

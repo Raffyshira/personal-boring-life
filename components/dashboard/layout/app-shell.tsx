@@ -1,26 +1,21 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/dashboard/layout/app-sidebar";
 import { AppHeader } from "@/components/dashboard/layout/app-header";
-import { ProjectDialog } from "@/components/dashboard/features/task-manager/project/project-dialog";
 import { cn } from "@/lib/utils";
 import React from "react";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <SidebarProvider>
-      <AppSidebar />
-      <ProjectDialog />
-      <SidebarInset>
-        <AppHeader />
-        <div
-          className={cn(
-            "flex flex-1 flex-col overflow-hidden",
-            "mx-auto w-full max-w-(--app-wrapper-max-width)"
-          )}
-        >
-          {children}
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+    <div className="overflow-hidden">
+      <SidebarProvider className="relative h-svh py-2">
+        <AppSidebar />
+        <SidebarInset className="md:peer-data-[variant=inset]:ml-0">
+          <AppHeader />
+          <div className="flex flex-1 flex-col gap-4 overflow-y-auto">
+            {children}
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
+    </div>
   );
 }

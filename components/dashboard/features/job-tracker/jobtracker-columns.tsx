@@ -26,6 +26,7 @@ import {
   IconDots,
   IconDotsCircleHorizontal,
   IconExternalLink,
+  IconTrash,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { formatSalaryRange } from "@/lib/utils";
@@ -76,7 +77,7 @@ export function getJobTrackerColumns({
                 <DynamicBadge label={item.employment_type} />
               )}
             </div>
-            <span className="max-w-[120px] truncate">
+            <span className="max-w-[150px] truncate">
               {item.location || "-"}
             </span>
           </div>
@@ -161,9 +162,11 @@ export function getJobTrackerColumns({
                   <MenuSeparator />
                   <ConfirmDeleteDialog
                     onConfirm={() => onDelete?.(row.original.id)}
+                    title="Hapus Pekerjaan ?"
+                    description={`Apakah Anda yakin ingin menghapus pekerjaan ${row.original.job_title} di ${row.original.company_name}?`}
                     trigger={
                       <MenuItem variant="destructive" closeOnClick={false}>
-                        <Trash2 className="h-4 w-4" />
+                        <IconTrash className="h-4 w-4" />
                         <span>Delete</span>
                       </MenuItem>
                     }
